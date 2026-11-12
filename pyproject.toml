@@ -1,0 +1,5 @@
+[tool.black]
+line-length = 100
+extend-exclude = '''
+/(ServerStorage|tmp|output|analise_tsbg|[^/]*[Bb]ackup[^/]*|antes[^/]*)/
+'''

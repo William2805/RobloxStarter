@@ -1,0 +1,50 @@
+{
+  "bones": 22,
+  "max_source_match_error": 4.814712610823335e-07,
+  "clips": {
+    "Idle": {
+      "frames": [
+        1,
+        91
+      ],
+      "seconds": 3.0,
+      "loop": true,
+      "loop_matrix_error": 1.6458070195193995e-17,
+      "max_ground_correction": 1.8298625568539992e-07,
+      "max_ik_clamp": 0
+    },
+    "Walk": {
+      "frames": [
+        1,
+        37
+      ],
+      "seconds": 1.2,
+      "loop": true,
+      "loop_matrix_error": 1.1047830878703138e-17,
+      "max_ground_correction": 1.8298625568539992e-07,
+      "max_ik_clamp": 0
+    },
+    "Attack": {
+      "frames": [
+        1,
+        40
+      ],
+      "seconds": 1.3,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8298625568539992e-07,
+      "max_ik_clamp": 0.030041776768441775
+    },
+    "Death": {
+      "frames": [
+        1,
+        67
+      ],
+      "seconds": 2.2,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 0.10233106409407355,
+      "max_ik_clamp": 0.07674493538281268
+    }
+  }
+}

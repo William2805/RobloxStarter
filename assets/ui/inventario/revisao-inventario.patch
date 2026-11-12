@@ -1,0 +1,1820 @@
+--- a/ReplicatedStorage/Client/UI/ControladorInventario.luau
++++ b/ReplicatedStorage/Client/UI/ControladorInventario.luau
+@@ -8,6 +8,7 @@
+ local Espadas = require(Armazenamento.Shared.Definitions.WeaponDefinitions)
+ local Materiais = require(Armazenamento.Shared.Definitions.MaterialDefinitions)
+ local Combate = require(Armazenamento.Shared.Config.CombatConfig)
++local Apresentacao = require(script.Parent.ApresentacaoInventario)
+ 
+ local Controlador = {}
+ 
+@@ -18,6 +19,13 @@
+     local colecao: { [string]: boolean } = {}
+     local abaAtual = "Espadas"
+     local selecionada = "StarterSword"
++    local versaoSessao: number? = nil
++    local solicitando = false
++    local cancelamento = 0
++    local acaoCarga: (() -> ())? = nil
++    local apresentacao: any
++    local selecionarCategoria: (string) -> ()
++    local alternar: () -> ()
+     local quadro =
+         Tema.Painel(tela, "Inventario", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(720, 460))
+     quadro.AnchorPoint = Vector2.new(0.5, 0.5)
+@@ -80,6 +88,32 @@
+         Tema.Rotulo(bolsa, "Atalho", "I", UDim2.new(0, 0, 1, 0), UDim2.new(1, 0, 0, 16), 15)
+     atalho.TextColor3 = Tema.Destaque
+ 
++    alternar = function()
++        if versaoSessao then
++            acaoCarga = nil
++            apresentacao.Pronto = false
++            remoto:FireServer("FecharInventario", nil, versaoSessao)
++        elseif not solicitando then
++            local cameraAtual = workspace.CurrentCamera
++            if not cameraAtual or cameraAtual.CameraType == Enum.CameraType.Scriptable then
++                return
++            end
++            solicitando = true
++            cancelamento += 1
++            local geracao = cancelamento
++            remoto:FireServer("AbrirInventario")
++            task.delay(5, function()
++                if cancelamento == geracao then
++                    solicitando = false
++                end
++            end)
++        end
++    end
++
++    apresentacao = Apresentacao.Criar(tela, jogador, quadro, function(categoria)
++        selecionarCategoria(categoria)
++    end, alternar)
++
+     local function atualizarDetalhes()
+         if abaAtual == "Espadas" then
+             local espada = Espadas.ObterPorId(selecionada)
+@@ -175,23 +209,30 @@
+                 )
+                 botao.BackgroundColor3 = if equipada then Tema.Destaque else Tema.Ouro
+                 botao.Activated:Connect(function()
++                    if not versaoSessao or not apresentacao.Pronto then
++                        return
++                    end
+                     selecionada = espada.Id
+                     atualizarDetalhes()
+-                    remoto:FireServer("Equipar", espada.Id)
++                    remoto:FireServer("Equipar", espada.Id, versaoSessao)
+                 end)
+                 local informacoes = Tema.Botao(
+                     cartao,
+                     "Descricao",
+-                    "i",
+-                    UDim2.fromOffset(176, 5),
+-                    UDim2.fromOffset(24, 20)
++                    "VER",
++                    UDim2.fromOffset(144, 5),
++                    UDim2.fromOffset(56, 24)
+                 )
+                 informacoes.BackgroundTransparency = 1
+                 informacoes.TextColor3 = Tema.Suave
+                 informacoes.TextSize = 14
+                 informacoes.Activated:Connect(function()
++                    if not versaoSessao or not apresentacao.Pronto then
++                        return
++                    end
+                     selecionada = espada.Id
+                     atualizarDetalhes()
++                    remoto:FireServer("DemonstrarEspada", espada.Id, versaoSessao)
+                 end)
+             end
+         elseif abaAtual == "Materiais" then
+@@ -252,15 +293,24 @@
+                     UDim2.fromOffset(180, 30)
+                 )
+                 botao.Activated:Connect(function()
+-                    local humanoide = jogador.Character
+-                        and jogador.Character:FindFirstChildOfClass("Humanoid")
+-                    if humanoide and humanoide.Health > 0 then
+-                        if ferramenta.Parent == jogador.Character then
+-                            humanoide:UnequipTools()
+-                        elseif ferramenta.Parent == jogador:FindFirstChildOfClass("Backpack") then
+-                            humanoide:EquipTool(ferramenta)
++                    if not versaoSessao or not apresentacao.Pronto then
++                        return
++                    end
++                    acaoCarga = function()
++                        local humanoide = jogador.Character
++                            and jogador.Character:FindFirstChildOfClass("Humanoid")
++                        if humanoide and humanoide.Health > 0 and ferramenta.Parent then
++                            if ferramenta.Parent == jogador.Character then
++                                humanoide:UnequipTools()
++                            elseif
++                                ferramenta.Parent == jogador:FindFirstChildOfClass("Backpack")
++                            then
++                                humanoide:EquipTool(ferramenta)
++                            end
+                         end
+                     end
++                    apresentacao.Pronto = false
++                    remoto:FireServer("FecharInventario", nil, versaoSessao)
+                 end)
+             end
+         end
+@@ -277,27 +327,32 @@
+         atualizarDetalhes()
+     end
+ 
+-    for indice, nome in { "Espadas", "Materiais", "Cargas" } do
+-        local botao = Tema.Botao(
+-            quadro,
+-            nome,
+-            nome,
+-            UDim2.fromOffset(30 + (indice - 1) * 135, 73),
+-            UDim2.fromOffset(125, 26)
+-        )
+-        botao.Activated:Connect(function()
+-            abaAtual = nome
+-            conteudo.CanvasPosition = Vector2.zero
+-            reconstruir()
+-        end)
+-    end
+-
+-    local function alternar()
+-        quadro.Visible = not quadro.Visible
+-        jogador:SetAttribute("InventarioAberto", quadro.Visible)
+-        if quadro.Visible then
+-            remoto:FireServer("Solicitar")
+-            reconstruir()
++    selecionarCategoria = function(categoria: string)
++        if not versaoSessao or not apresentacao.Pronto then
++            return
++        end
++        if categoria == "Cards" then
++            remoto:FireServer("DemonstrarEspada", nil, versaoSessao)
++            return
++        end
++        abaAtual = categoria
++        titulo.Text = categoria:upper()
++        subtitulo.Text = if categoria == "Espadas"
++            then "Demonstre uma espada antes de confirmar o equipamento."
++            else if categoria == "Materiais"
++                then "Recursos reunidos durante sua jornada."
++                else "Escolha uma carga para transportar."
++        conteudo.CanvasPosition = Vector2.zero
++        reconstruir()
++        apresentacao.MostrarCategoria()
++        if categoria == "Espadas" then
++            local equipada =
++                Espadas.ObterPorNivel(tonumber(jogador:GetAttribute("WeaponLevel")) or 1)
++            selecionada = if equipada then equipada.Id else selecionada
++            atualizarDetalhes()
++            remoto:FireServer("DemonstrarEspada", selecionada, versaoSessao)
++        else
++            remoto:FireServer("DemonstrarEspada", nil, versaoSessao)
+         end
+     end
+ 
+@@ -328,8 +383,31 @@
+     )
+     table.insert(
+         conexoes,
+-        remoto.OnClientEvent:Connect(function(acao, valor)
+-            if acao == "Colecao" and typeof(valor) == "table" then
++        remoto.OnClientEvent:Connect(function(acao, valor, imediato)
++            if acao == "AberturaAutorizada" and typeof(valor) == "number" then
++                cancelamento += 1
++                solicitando = false
++                versaoSessao = valor
++                acaoCarga = nil
++                apresentacao.Abrir()
++                remoto:FireServer("Solicitar")
++            elseif acao == "AberturaRecusada" then
++                solicitando = false
++                notificar({ Kind = "Error", Text = tostring(valor) })
++            elseif acao == "FecharInventario" and valor == versaoSessao then
++                apresentacao.Fechar(imediato == true)
++                if imediato then
++                    acaoCarga = nil
++                end
++            elseif acao == "InventarioEncerrado" and valor == versaoSessao then
++                versaoSessao = nil
++                apresentacao.Fechar(true)
++                local executar = acaoCarga
++                acaoCarga = nil
++                if executar and not imediato then
++                    executar()
++                end
++            elseif acao == "Colecao" and typeof(valor) == "table" then
+                 colecao = valor
+                 if quadro.Visible then
+                     reconstruir()
+@@ -356,10 +434,8 @@
+     )
+ 
+     local function ajustar()
+-        local fator = math.min(1, math.max(0.3, (tela.AbsoluteSize.Y - 48) / 460))
+-        local largura = math.min(720, (tela.AbsoluteSize.X - 28) / fator)
+-        escala.Scale = fator
+-        quadro.Size = UDim2.fromOffset(largura, 460)
++        local largura = (quadro.Parent :: GuiObject).Size.X.Offset
++        escala.Scale = 1
+         titulo.Size = UDim2.fromOffset(largura - 80, 30)
+         subtitulo.Size = UDim2.fromOffset(largura - 48, 22)
+         fechar.Position = UDim2.fromOffset(largura - 48, 14)
+@@ -369,17 +445,19 @@
+         detalhes.TextSize = if largura < 480 then 15 else 17
+         subtitulo.TextSize = if largura < 480 then 14 else 16
+         proximo.Position = UDim2.fromOffset(largura - 27, 196)
+-        for indice, nome in { "Espadas", "Materiais", "Cargas" } do
+-            local botao = quadro:FindFirstChild(nome)
+-            if botao and botao:IsA("TextButton") then
+-                local larguraAba = (largura - 60) / 3
+-                botao.Position = UDim2.fromOffset(30 + (indice - 1) * larguraAba, 73)
+-                botao.Size = UDim2.fromOffset(larguraAba - 8, 26)
+-            end
+-        end
+     end
+ 
+     table.insert(conexoes, tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar))
++    table.insert(
++        conexoes,
++        workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
++            if versaoSessao then
++                acaoCarga = nil
++                apresentacao.Fechar(true)
++                remoto:FireServer("FecharInventario", nil, versaoSessao)
++            end
++        end)
++    )
+     local ultimoConteudo = ""
+     local decorrido = 0
+     table.insert(
+@@ -415,7 +493,12 @@
+     ajustar()
+     remoto:FireServer("Solicitar")
+     return function()
+-        jogador:SetAttribute("InventarioAberto", false)
++        cancelamento += 1
++        if versaoSessao then
++            remoto:FireServer("FecharInventario", nil, versaoSessao)
++        end
++        apresentacao.Destruir()
++        bolsa:Destroy()
+         for _, conexao in conexoes do
+             conexao:Disconnect()
+         end
+--- /dev/null
++++ b/ReplicatedStorage/Client/UI/ApresentacaoInventario.luau
+@@ -0,0 +1,343 @@
++--!strict
++
++local Animacoes = game:GetService("TweenService")
++local Ciclo = game:GetService("RunService")
++local Configuracao = require(game.ReplicatedStorage.Shared.Config.ConfiguracaoInventario)
++local Camera = require(script.Parent.Parent.Controllers.CameraInventario)
++local Tema = require(script.Parent.TemaMedieval)
++
++local Apresentacao = {}
++
++function Apresentacao.Criar(
++    tela: ScreenGui,
++    jogador: Player,
++    quadro: Frame,
++    aoSelecionar: (string) -> (),
++    aoFechar: () -> ()
++): any
++    local camera = Camera.Criar(jogador)
++    local controlador = { Ativo = false, Pronto = false, Versao = 0, NosCards = false }
++    local animacoes: { [Instance]: Tween } = {}
++    local conexoes: { RBXScriptConnection } = {}
++    local cards: { any } = {}
++
++    local progressoCards = Instance.new("NumberValue")
++    progressoCards.Name = "ProgressoCardsInventario"
++    progressoCards.Parent = tela
++
++    local popup = Instance.new("CanvasGroup")
++    popup.Name = "PopupInventario"
++    popup.AnchorPoint = Vector2.new(0.5, 0.5)
++    popup.BackgroundTransparency = 1
++    popup.Size = UDim2.fromOffset(720, 460)
++    popup.ZIndex = 10
++    popup.Visible = false
++    popup.Parent = tela
++
++    local escalaPopup = Instance.new("UIScale")
++    escalaPopup.Parent = popup
++
++    local imagemPainel = Instance.new("ImageLabel")
++    imagemPainel.Name = "MolduraCouroBronze"
++    imagemPainel.BackgroundTransparency = 1
++    imagemPainel.Position = UDim2.new(0, -18, 0, -18)
++    imagemPainel.Size = UDim2.new(1, 36, 1, 36)
++    imagemPainel.Image = Configuracao.ImagemPainel
++    imagemPainel.ResampleMode = Enum.ResamplerMode.Pixelated
++    imagemPainel.Parent = popup
++
++    quadro.Parent = popup
++    quadro.BackgroundTransparency = 1
++    quadro.Position = UDim2.fromScale(0.5, 0.5)
++    quadro.Size = UDim2.fromScale(1, 1)
++    quadro.ZIndex = 2
++    for _, objeto in quadro:GetChildren() do
++        if objeto:IsA("UIStroke") then
++            objeto.Enabled = false
++        end
++    end
++
++    local voltar =
++        Tema.Botao(popup, "Voltar", "VOLTAR", UDim2.fromOffset(24, 74), UDim2.fromOffset(100, 28))
++    voltar.ZIndex = 3
++
++    local fecharCards = Tema.Botao(
++        tela,
++        "FecharInventarioImersivo",
++        "FECHAR  [I]",
++        UDim2.new(0.5, -65, 1, -70),
++        UDim2.fromOffset(130, 30)
++    )
++    fecharCards.Visible = false
++    fecharCards.ZIndex = 10
++
++    local configuracoesCards = {
++        { Nome = "Espadas", Distancia = 1.15, Altura = 0.3, Proporcao = 0.7, Indice = 0 },
++        { Nome = "Materiais", Distancia = 2.25, Altura = 0, Proporcao = 0.9, Indice = 1 },
++        { Nome = "Cargas", Distancia = 3.65, Altura = -0.3, Proporcao = 1.15, Indice = 2 },
++    }
++
++    local function animar(objeto: Instance, propriedades: any)
++        if animacoes[objeto] then
++            animacoes[objeto]:Cancel()
++        end
++        local animacao =
++            Animacoes:Create(objeto, TweenInfo.new(Configuracao.DuracaoPopup), propriedades)
++        animacoes[objeto] = animacao
++        animacao:Play()
++    end
++
++    local function ajustar()
++        local tamanho = tela.AbsoluteSize
++        local largura = math.clamp(tamanho.X * 0.54, 220, 720)
++        local fator = math.clamp((tamanho.Y - 110) / 460, 0.35, 1)
++        popup.Size = UDim2.fromOffset(largura / fator, 460)
++        popup.Position = UDim2.new(0, 16 + largura / 2, 0.53, 0)
++        escalaPopup.Scale = fator
++    end
++
++    local function origemMochila(): Vector3?
++        local personagem = jogador.Character
++        local mochila = personagem and personagem:FindFirstChild("MochilaInventarioAtiva")
++        local raiz = mochila and mochila:FindFirstChild("RaizMochila")
++        if raiz and raiz:IsA("BasePart") then
++            return raiz.Position + Vector3.new(0, 0.5, 0)
++        end
++        return nil
++    end
++
++    local function exibirCards(exibir: boolean)
++        controlador.NosCards = exibir
++        for _, card in cards do
++            card.Grupo.Visible = exibir
++        end
++        fecharCards.Visible = exibir
++    end
++
++    function controlador.MostrarCards()
++        if not controlador.Ativo then
++            return
++        end
++        controlador.Pronto = true
++        quadro.Visible = false
++        popup.Visible = false
++        camera.DefinirCategoria(false)
++        progressoCards.Value = 0
++        exibirCards(true)
++        animar(progressoCards, { Value = 1 })
++    end
++
++    function controlador.MostrarCategoria()
++        if not controlador.Pronto then
++            return
++        end
++        exibirCards(false)
++        popup.Visible = true
++        quadro.Visible = true
++        popup.GroupTransparency = 1
++        camera.DefinirCategoria(true)
++        ajustar()
++        local escalaFinal = escalaPopup.Scale
++        escalaPopup.Scale = escalaFinal * 0.85
++        animar(escalaPopup, { Scale = escalaFinal })
++        animar(popup, { GroupTransparency = 0 })
++    end
++
++    function controlador.Abrir()
++        controlador.Versao += 1
++        local versao = controlador.Versao
++        controlador.Ativo = true
++        controlador.Pronto = false
++        quadro.Visible = false
++        ajustar()
++        camera.Iniciar()
++        task.delay(Configuracao.DuracaoAbertura, function()
++            if controlador.Ativo and controlador.Versao == versao then
++                controlador.MostrarCards()
++            end
++        end)
++    end
++
++    function controlador.Fechar(imediato: boolean)
++        controlador.Versao += 1
++        local versao = controlador.Versao
++        controlador.Pronto = false
++        if imediato then
++            controlador.Ativo = false
++            quadro.Visible = false
++            popup.Visible = false
++            exibirCards(false)
++            camera.Encerrar()
++            return
++        end
++        fecharCards.Visible = false
++        local propriedadesPopup: any = { GroupTransparency = 1 }
++        local origem = origemMochila()
++        local cameraAtual = workspace.CurrentCamera
++        if origem and cameraAtual then
++            local ponto = cameraAtual:WorldToScreenPoint(origem)
++            propriedadesPopup.Position = UDim2.fromOffset(
++                math.clamp(ponto.X - tela.AbsolutePosition.X, 0, tela.AbsoluteSize.X),
++                math.clamp(ponto.Y - tela.AbsolutePosition.Y, 0, tela.AbsoluteSize.Y)
++            )
++        end
++        animar(escalaPopup, { Scale = 0.05 })
++        animar(popup, propriedadesPopup)
++        animar(progressoCards, { Value = 0 })
++        task.delay(Configuracao.DuracaoPopup, function()
++            if controlador.Versao == versao and controlador.Ativo then
++                camera.PrepararRetorno()
++            end
++        end)
++        task.delay(Configuracao.DuracaoFechamento, function()
++            if controlador.Versao == versao then
++                controlador.Fechar(true)
++            end
++        end)
++    end
++
++    function controlador.Destruir()
++        controlador.Fechar(true)
++        for _, animacao in animacoes do
++            animacao:Cancel()
++        end
++        for _, conexao in conexoes do
++            conexao:Disconnect()
++        end
++        for _, card in cards do
++            card.Grupo:Destroy()
++        end
++        progressoCards:Destroy()
++        fecharCards:Destroy()
++        popup:Destroy()
++    end
++
++    for _, definicao in configuracoesCards do
++        -- A projeção mantém o card perpendicular à câmera sem depender de adornos 3D.
++        local grupo = Instance.new("CanvasGroup")
++        grupo.Name = "CardInventario" .. definicao.Nome
++        grupo.AnchorPoint = Vector2.new(0.5, 0.5)
++        grupo.BackgroundTransparency = 1
++        grupo.ZIndex = 10
++        grupo.Visible = false
++        grupo.Parent = tela
++
++        local botao = Instance.new("ImageButton")
++        botao.Name = definicao.Nome
++        botao.Size = UDim2.fromScale(1, 1)
++        botao.BackgroundTransparency = 1
++        botao.Image = Configuracao.ImagemPainel
++        botao.ResampleMode = Enum.ResamplerMode.Pixelated
++        botao.Parent = grupo
++
++        local icone = Instance.new("ImageLabel")
++        icone.Name = "IconeCategoria"
++        icone.AnchorPoint = Vector2.new(0.5, 0.5)
++        icone.Position = UDim2.fromScale(0.5, 0.4)
++        icone.Size = UDim2.fromScale(0.8, 0.6)
++        icone.BackgroundTransparency = 1
++        icone.Image = Configuracao.ImagemIcones
++        icone.ImageRectOffset = Vector2.new(definicao.Indice * Configuracao.TamanhoIcone, 0)
++        icone.ImageRectSize = Vector2.one * Configuracao.TamanhoIcone
++        icone.ScaleType = Enum.ScaleType.Fit
++        icone.Parent = botao
++
++        local nome = Tema.Rotulo(
++            botao,
++            "Nome",
++            definicao.Nome:upper(),
++            UDim2.fromScale(0.08, 0.72),
++            UDim2.fromScale(0.84, 0.16),
++            18
++        )
++        nome.Font = Enum.Font.GothamBold
++        nome.TextScaled = true
++        local limite = Instance.new("UITextSizeConstraint")
++        limite.MaxTextSize = 19
++        limite.MinTextSize = 8
++        limite.Parent = nome
++
++        local card = {
++            Grupo = grupo,
++            Definicao = definicao,
++            Destaque = 1,
++        }
++        table.insert(cards, card)
++        table.insert(
++            conexoes,
++            botao.Activated:Connect(function()
++                if controlador.Pronto then
++                    aoSelecionar(definicao.Nome)
++                end
++            end)
++        )
++        table.insert(
++            conexoes,
++            botao.MouseEnter:Connect(function()
++                card.Destaque = 1.07
++            end)
++        )
++        table.insert(
++            conexoes,
++            botao.MouseLeave:Connect(function()
++                card.Destaque = 1
++            end)
++        )
++    end
++
++    table.insert(
++        conexoes,
++        Ciclo.RenderStepped:Connect(function()
++            if not controlador.NosCards then
++                return
++            end
++            local personagem = jogador.Character
++            local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
++            local cameraAtual = workspace.CurrentCamera
++            if not raiz or not cameraAtual then
++                return
++            end
++            local progresso = progressoCards.Value
++            local origem = origemMochila() or raiz.Position
++            local larguraTela = cameraAtual.ViewportSize.X / math.max(1, cameraAtual.ViewportSize.Y)
++            local compressao = math.clamp(larguraTela / 1.65, 0.6, 1)
++            for _, card in cards do
++                local definicao = card.Definicao
++                local destino = raiz.Position
++                    - cameraAtual.CFrame.RightVector * definicao.Distancia * compressao
++                    + cameraAtual.CFrame.UpVector * definicao.Altura
++                    - cameraAtual.CFrame.LookVector * 0.25
++                local ponto = cameraAtual:WorldToScreenPoint(origem:Lerp(destino, progresso))
++                card.Grupo.Visible = ponto.Z > 0.1
++                local pixelsPorStud = cameraAtual.ViewportSize.Y
++                    / (2 * math.tan(math.rad(cameraAtual.FieldOfView / 2)) * math.max(0.1, ponto.Z))
++                local tamanho = definicao.Proporcao
++                    * progresso
++                    * card.Destaque
++                    * math.sqrt(compressao)
++                card.Grupo.Position = UDim2.fromOffset(
++                    ponto.X - tela.AbsolutePosition.X,
++                    ponto.Y - tela.AbsolutePosition.Y
++                )
++                card.Grupo.Size =
++                    UDim2.fromOffset(tamanho * 1.1 * pixelsPorStud, tamanho * 1.6 * pixelsPorStud)
++                card.Grupo.GroupTransparency = 1 - progresso
++            end
++        end)
++    )
++    table.insert(
++        conexoes,
++        voltar.Activated:Connect(function()
++            if controlador.Pronto then
++                aoSelecionar("Cards")
++                controlador.MostrarCards()
++            end
++        end)
++    )
++    table.insert(conexoes, fecharCards.Activated:Connect(aoFechar))
++    table.insert(conexoes, tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar))
++    ajustar()
++    return controlador
++end
++
++return Apresentacao
+--- /dev/null
++++ b/ReplicatedStorage/Client/Controllers/CameraInventario.luau
+@@ -0,0 +1,161 @@
++--!strict
++
++local Ciclo = game:GetService("RunService")
++local Entrada = game:GetService("UserInputService")
++local Acoes = game:GetService("ContextActionService")
++local Configuracao = require(game.ReplicatedStorage.Shared.Config.ConfiguracaoInventario)
++
++local CameraInventario = {}
++
++function CameraInventario.Criar(jogador: Player): any
++    local controlador = { Ativo = false, Categoria = false, Retornando = false }
++    local anterior: any
++    local conexao: RBXScriptConnection?
++    local consulta = RaycastParams.new()
++    consulta.FilterType = Enum.RaycastFilterType.Exclude
++    consulta.RespectCanCollide = true
++
++    function controlador.Iniciar()
++        if controlador.Ativo then
++            return
++        end
++        local camera = workspace.CurrentCamera
++        local personagem = jogador.Character
++        if not camera or not personagem then
++            return
++        end
++        anterior = {
++            Camera = camera,
++            Tipo = camera.CameraType,
++            Alvo = camera.CameraSubject,
++            Quadro = camera.CFrame,
++            Foco = camera.Focus,
++            Campo = camera.FieldOfView,
++            Mouse = Entrada.MouseBehavior,
++            Icone = Entrada.MouseIconEnabled,
++            Transparencias = {},
++        }
++        controlador.Ativo = true
++        controlador.Categoria = false
++        controlador.Retornando = false
++        consulta.FilterDescendantsInstances = { personagem }
++        camera.CameraType = Enum.CameraType.Scriptable
++
++        Acoes:BindActionAtPriority(
++            "BloquearEntradaInventario",
++            function()
++                return Enum.ContextActionResult.Sink
++            end,
++            false,
++            Enum.ContextActionPriority.High.Value + 100,
++            Enum.PlayerActions.CharacterForward,
++            Enum.PlayerActions.CharacterBackward,
++            Enum.PlayerActions.CharacterLeft,
++            Enum.PlayerActions.CharacterRight,
++            Enum.PlayerActions.CharacterJump,
++            Enum.KeyCode.Q,
++            Enum.KeyCode.F,
++            Enum.KeyCode.LeftControl,
++            Enum.KeyCode.RightControl
++        )
++
++        conexao = Ciclo.RenderStepped:Connect(function(intervalo)
++            for _, objeto in personagem:GetDescendants() do
++                if objeto:IsA("BasePart") then
++                    if anterior.Transparencias[objeto] == nil then
++                        anterior.Transparencias[objeto] = objeto.LocalTransparencyModifier
++                    end
++                    objeto.LocalTransparencyModifier = 0
++                end
++            end
++            if controlador.Retornando then
++                local fator = 1 - math.exp(-7 * intervalo)
++                camera.CFrame = camera.CFrame:Lerp(anterior.Quadro, fator)
++                camera.Focus = camera.Focus:Lerp(anterior.Foco, fator)
++                camera.FieldOfView += (anterior.Campo - camera.FieldOfView) * fator
++                return
++            end
++            local raiz = personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
++            if not raiz or workspace.CurrentCamera ~= camera then
++                return
++            end
++            local distancia = if controlador.Categoria
++                then Configuracao.DistanciaCategoria
++                else Configuracao.DistanciaCards
++            local proporcaoTela = camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y)
++            if not controlador.Categoria then
++                distancia *= math.clamp(1.2 / math.max(0.5, proporcaoTela), 1, 1.6)
++            end
++            local frente = raiz.CFrame.LookVector
++            local direitaCamera = -raiz.CFrame.RightVector
++            local foco = raiz.Position + Vector3.new(0, -0.3, 0)
++            if not controlador.Categoria then
++                foco -= direitaCamera * 0.85
++            end
++            if controlador.Categoria then
++                local proporcao = camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y)
++                foco -= direitaCamera * (if proporcao < 1 then 0.9 else 1.7)
++                distancia += if proporcao < 1 then 1 else 0
++            end
++            local destino = foco + frente * distancia + Vector3.new(0, 1.1, 0)
++            local origem = raiz.Position + Vector3.new(0, 0.5, 0)
++            local contato = workspace:Spherecast(origem, 0.3, destino - origem, consulta)
++            if contato then
++                destino = origem + (destino - origem).Unit * math.max(0.4, contato.Distance - 0.2)
++            end
++            local quadro = CFrame.lookAt(destino, foco)
++            camera.CFrame = camera.CFrame:Lerp(quadro, 1 - math.exp(-7 * intervalo))
++            camera.Focus = CFrame.new(foco)
++            camera.FieldOfView += (Configuracao.CampoVisao - camera.FieldOfView) * (1 - math.exp(
++                -7 * intervalo
++            ))
++            Entrada.MouseBehavior = Enum.MouseBehavior.Default
++            Entrada.MouseIconEnabled = true
++        end)
++    end
++
++    function controlador.DefinirCategoria(aberta: boolean)
++        controlador.Categoria = aberta
++    end
++
++    function controlador.PrepararRetorno()
++        controlador.Retornando = true
++    end
++
++    function controlador.Encerrar()
++        if not controlador.Ativo then
++            return
++        end
++        controlador.Ativo = false
++        if conexao then
++            conexao:Disconnect()
++            conexao = nil
++        end
++        Acoes:UnbindAction("BloquearEntradaInventario")
++        if anterior then
++            for objeto, transparencia in anterior.Transparencias do
++                if objeto.Parent then
++                    objeto.LocalTransparencyModifier = transparencia
++                end
++            end
++            local camera = anterior.Camera
++            if camera == workspace.CurrentCamera then
++                camera.CFrame = anterior.Quadro
++                camera.Focus = anterior.Foco
++                camera.FieldOfView = anterior.Campo
++                local personagemAtual = jogador.Character
++                camera.CameraSubject = if anterior.Alvo and anterior.Alvo.Parent
++                    then anterior.Alvo
++                    else personagemAtual and personagemAtual:FindFirstChildOfClass("Humanoid")
++                camera.CameraType = anterior.Tipo
++            end
++            Entrada.MouseBehavior = anterior.Mouse
++            Entrada.MouseIconEnabled = anterior.Icone
++            anterior = nil
++        end
++    end
++
++    return controlador
++end
++
++return CameraInventario
+--- a/ReplicatedStorage/Client/Controllers/DodgeController.luau
++++ b/ReplicatedStorage/Client/Controllers/DodgeController.luau
+@@ -102,6 +102,7 @@
+         or jogador:GetAttribute("RecuperandoCombo")
+         or jogador:GetAttribute("Ragdoll")
+         or jogador:GetAttribute("CarryingVulnerableCargo")
++        or jogador:GetAttribute("InventarioAberto")
+         or jogador:GetAttribute("CombatAction") ~= "Idle"
+         or Ataques.EstaOcupado()
+         or Animador.EstaOcupado()
+--- a/ReplicatedStorage/Client/Controllers/PreparadorAnimacoes.luau
++++ b/ReplicatedStorage/Client/Controllers/PreparadorAnimacoes.luau
+@@ -5,6 +5,7 @@
+ local Armazenamento = game:GetService("ReplicatedStorage")
+ 
+ local Configuracao = require(Armazenamento.Shared.Config.AnimacoesJogador)
++local Inventario = require(Armazenamento.Shared.Config.ConfiguracaoInventario)
+ local Dash = require(Armazenamento.Shared.Config.ConfiguracaoDash)
+ local Cache = require(Armazenamento.Shared.Utils.CacheAnimacoes)
+ 
+@@ -35,6 +36,9 @@
+         catalogo[identificador] = "Dash_" .. nome
+     end
+     catalogo[Dash.AnimacaoGolpeFrontal] = "Dash_Golpe"
++    for nome, identificador in Inventario.Animacoes do
++        catalogo[identificador] = "Inventario_" .. nome
++    end
+     return catalogo
+ end
+ 
+--- a/ReplicatedStorage/Client/Animators/AnimadorMovimento.luau
++++ b/ReplicatedStorage/Client/Animators/AnimadorMovimento.luau
+@@ -178,6 +178,7 @@
+             end
+             -- Na corrida os braços e o torso acompanham a passada do próprio clipe.
+             local impedido = jogador:GetAttribute("Ragdoll")
++                or jogador:GetAttribute("InventarioAberto")
+                 or jogador:GetAttribute("Atordoado")
+                 or jogador:GetAttribute("RecuperandoCombo")
+             if impedido then
+--- /dev/null
++++ b/ReplicatedStorage/Shared/Config/ConfiguracaoInventario.luau
+@@ -0,0 +1,25 @@
++--!strict
++
++return table.freeze({
++    TempoSemCombate = 30,
++    DuracaoAbertura = 1,
++    DuracaoFechamento = 1,
++    DuracaoPopup = 0.25,
++    DistanciaCards = 5,
++    DistanciaCategoria = 7,
++    CampoVisao = 45,
++    ImagemPainel = "rbxassetid://97703220895196",
++    ImagemIcones = "rbxassetid://126003144755974",
++    TamanhoIcone = 341,
++    Animacoes = table.freeze({
++        AbrirMochila = "rbxassetid://112096283782634",
++        ProcurarMochila = "rbxassetid://115058774417932",
++        GuardarMochila = "rbxassetid://80588854477790",
++        DemonstrarInicial = "rbxassetid://83173173356454",
++        DemonstrarAprimorada = "rbxassetid://127803973911579",
++    }),
++    PosesEspadas = table.freeze({
++        StarterSword = "DemonstrarInicial",
++        UpgradedSword = "DemonstrarAprimorada",
++    }),
++})
+--- /dev/null
++++ b/ReplicatedStorage/Shared/Combat/RegrasInventario.luau
+@@ -0,0 +1,18 @@
++--!strict
++
++local Regras = {}
++
++function Regras.TempoRestante(agora: number, disponivelEm: number): number
++    return math.max(0, math.ceil(disponivelEm - agora))
++end
++
++function Regras.PodeAbrir(estado: any): boolean
++    return estado.Vivo
++        and estado.NoChao
++        and estado.Acao == "Idle"
++        and not estado.Impedido
++        and not estado.Carregando
++        and Regras.TempoRestante(estado.Agora, estado.DisponivelEm) == 0
++end
++
++return table.freeze(Regras)
+--- a/ServerScriptService/Services/CombatService.luau
++++ b/ServerScriptService/Services/CombatService.luau
+@@ -17,6 +17,7 @@
+ local Cooldown = require(ReplicatedStorage.Shared.Utils.Cooldown)
+ local Types = require(ReplicatedStorage.Shared.Types)
+ local AparenciaPersonagem = require(script.Parent.AparenciaPersonagem)
++local RegistroInventario = require(script.Parent.RegistroCombateInventario)
+ 
+ local ConfiguracaoImpactos = require(ReplicatedStorage.Shared.Config.ConfiguracaoImpactos)
+ local ConfiguracaoElemental = require(ReplicatedStorage.Shared.Config.ConfiguracaoElemental)
+@@ -194,6 +195,7 @@
+         player:GetAttribute("RecuperandoCombo")
+         or player:GetAttribute("DashEmAtaque")
+         or player:GetAttribute("RecuperandoAtaque")
++        or player:GetAttribute("InventarioAberto")
+     then
+         humanoid.WalkSpeed = 0
+     end
+@@ -206,6 +208,7 @@
+         ) * ConfiguracaoImpactos.MultiplicadorBloqueio
+     end
+     local bloqueiaSalto = player:GetAttribute("RecuperandoCombo")
++        or player:GetAttribute("InventarioAberto")
+         or player:GetAttribute("Ragdoll")
+         or player:GetAttribute("Atordoado")
+         or player:GetAttribute("Bloqueando")
+@@ -558,7 +561,7 @@
+ 
+ -- Valida as condições mínimas para uma ação de combate: personagem completo, Humanoid vivo, raiz presente e ausência de knockdown.
+ -- Retorna junto o personagem e sua raiz para evitar novas buscas nos fluxos que continuarem a ação.
+-function CombatService:PodeAgir(player: any): (boolean, Model?, BasePart?)
++function CombatService:PodeAgir(player: any, permitirInventario: boolean?): (boolean, Model?, BasePart?)
+     local character, humanoid, root = obterPartesPersonagem(player)
+     if
+         not character
+@@ -568,6 +571,7 @@
+         or player:GetAttribute("Ragdoll")
+         or player:GetAttribute("Atordoado")
+         or player:GetAttribute("Bloqueando")
++        or (player:GetAttribute("InventarioAberto") and not permitirInventario)
+     then
+         return false, character, root
+     end
+@@ -575,7 +579,7 @@
+ end
+ 
+ function CombatService:PodeTrocarArma(jogador: Player): boolean
+-    local podeAgir = self:PodeAgir(jogador)
++    local podeAgir = self:PodeAgir(jogador, true)
+     local estado = obterEstadoCombate(jogador)
+     return podeAgir
+         and os.clock() >= estado.ActionEndsAt
+@@ -1160,6 +1164,9 @@
+     modalidade: any,
+     solicitacao: number?
+ ): boolean
++    if jogador:GetAttribute("InventarioAberto") then
++        return false
++    end
+     local estado = obterEstadoCombate(jogador)
+     atualizarAcao(jogador, estado, os.clock())
+     if estado.Ragdoll then
+@@ -1229,6 +1236,7 @@
+         "ImpactoArcanoDisponivelEm",
+         Workspace:GetServerTimeNow() + CombatConfig.ArcaneCooldown
+     )
++    RegistroInventario.Registrar(player)
+     for _, target in
+         self:EncontrarAlvos(
+             player,
+@@ -1327,6 +1335,9 @@
+ end
+ 
+ function CombatService:InterromperJogador(jogador: any)
++    if jogador:GetAttribute("InventarioAberto") then
++        require(script.Parent.ServicoApresentacaoInventario).Encerrar(jogador, true)
++    end
+     ServicoMiraAtaque.Parar(jogador)
+     local estado = obterEstadoCombate(jogador)
+     jogador:SetAttribute("RecuperandoAtaque", false)
+@@ -1593,6 +1604,8 @@
+             and RegrasImpacto.Bloqueia(raiz.CFrame.LookVector, raiz.Position, origem.Position)
+         then
+             AnimadorEstadosCombate.Reproduzir(alvo, "ReacaoBloqueio", 0.22)
++            RegistroInventario.Registrar(jogador)
++            RegistroInventario.Registrar(autor)
+             RemotoCombate:FireAllClients(
+                 "EfeitoCombate",
+                 "Bloqueio",
+@@ -1748,6 +1761,8 @@
+             )
+         then
+             ServicoParry.Registrar(jogador, atacante, impacto.Combo, os.clock())
++            RegistroInventario.Registrar(jogador)
++            RegistroInventario.Registrar(autor)
+             RemotoCombate:FireAllClients(
+                 "EfeitoElemental",
+                 "Parry",
+--- a/ServerScriptService/Services/EnemyService.luau
++++ b/ServerScriptService/Services/EnemyService.luau
+@@ -510,6 +510,9 @@
+         controlador:PrepararDano()
+     end
+     humanoid:TakeDamage(amount)
++    if humanoid.Health < vidaAnterior then
++        require(script.Parent.RegistroCombateInventario).Registrar(attacker)
++    end
+     if controlador then
+         controlador:ReceberDano(math.max(0, vidaAnterior - humanoid.Health), impact)
+         return true
+--- a/ServerScriptService/Services/MontagemArmasService.luau
++++ b/ServerScriptService/Services/MontagemArmasService.luau
+@@ -181,7 +181,8 @@
+ function MontagemArmasService.MontarArma(
+     definicao: Types.WeaponDefinition,
+     modelo: Model,
+-    identificadorProprietario: number
++    identificadorProprietario: number,
++    tipoRigue: Enum.HumanoidRigType?
+ ): Tool
+     assert(modelo:IsA("Model"), "MontagemArmasService.MontarArma requer um modelo Model")
+     local visual = modelo:Clone()
+@@ -225,6 +226,9 @@
+     local empunhaduraOriginal = ferramenta.Grip
+     local empunhaduraR6 = CFrame.new(empunhaduraOriginal.Position)
+         * calcularEmpunhaduraR6(visual, cabo)
++    if tipoRigue == Enum.HumanoidRigType.R6 then
++        ferramenta.Grip = empunhaduraR6
++    end
+     ferramenta.Equipped:Connect(function()
+         local personagem = ferramenta.Parent
+         local humanoide = if personagem then personagem:FindFirstChildOfClass("Humanoid") else nil
+--- a/ServerScriptService/Services/ServicoInventarioEspadas.luau
++++ b/ServerScriptService/Services/ServicoInventarioEspadas.luau
+@@ -2,6 +2,7 @@
+ 
+ local Servico = {}
+ local Armazenamento = game:GetService("ReplicatedStorage")
++local Apresentacao = require(script.Parent.ServicoApresentacaoInventario)
+ local dados: any
+ local inventario: any
+ local combate: any
+@@ -37,7 +38,7 @@
+     local mochila = jogador:FindFirstChildOfClass("Backpack")
+     local personagem = jogador.Character
+     local humanoide = if personagem then personagem:FindFirstChildOfClass("Humanoid") else nil
+-    if mochila and humanoide then
++    if mochila and humanoide and not jogador:GetAttribute("InventarioAberto") then
+         for _, objeto in mochila:GetChildren() do
+             if objeto:IsA("Tool") and objeto:GetAttribute("WeaponId") == identificador then
+                 humanoide:EquipTool(objeto)
+@@ -50,6 +51,7 @@
+ end
+ 
+ function Servico.RegistrarJogador(jogador: Player)
++    Apresentacao.RegistrarJogador(jogador)
+     if conexoes[jogador] then
+         conexoes[jogador]:Disconnect()
+     end
+@@ -60,6 +62,7 @@
+ end
+ 
+ function Servico.LiberarJogador(jogador: Player)
++    Apresentacao.LiberarJogador(jogador)
+     if conexoes[jogador] then
+         conexoes[jogador]:Disconnect()
+         conexoes[jogador] = nil
+@@ -74,6 +77,7 @@
+     evento: RemoteEvent
+ )
+     dados, inventario, combate, remoto = servicoDados, servicoInventario, servicoCombate, evento
++    Apresentacao.Inicializar(servicoCombate, servicoDados, evento)
+     local previas = Armazenamento:FindFirstChild("PreviasEspadas")
+     if not previas then
+         previas = Instance.new("Folder")
+@@ -102,24 +106,32 @@
+     if conexao then
+         conexao:Disconnect()
+     end
+-    conexao = remoto.OnServerEvent:Connect(function(jogador: Player, acao: any, identificador: any)
+-        local agora = os.clock()
+-        if agora - (ultimasSolicitacoes[jogador] or -math.huge) < 0.2 then
+-            return
+-        end
+-        ultimasSolicitacoes[jogador] = agora
+-        if acao == "Solicitar" then
+-            Servico.Enviar(jogador)
+-        elseif acao == "Equipar" then
+-            if not Servico.TentarEquipar(jogador, identificador) then
+-                remoto:FireClient(
+-                    jogador,
+-                    "Recusado",
+-                    "Não é possível equipar esta espada agora."
+-                )
++    conexao = remoto.OnServerEvent:Connect(
++        function(jogador: Player, acao: any, identificador: any, versao: any)
++            if Apresentacao.Processar(jogador, acao, identificador, versao) then
++                return
++            end
++            local agora = os.clock()
++            if agora - (ultimasSolicitacoes[jogador] or -math.huge) < 0.2 then
++                return
++            end
++            ultimasSolicitacoes[jogador] = agora
++            if acao == "Solicitar" then
++                Servico.Enviar(jogador)
++            elseif acao == "Equipar" then
++                if not Apresentacao.SessaoValida(jogador, versao) then
++                    return
++                end
++                if not Servico.TentarEquipar(jogador, identificador) then
++                    remoto:FireClient(
++                        jogador,
++                        "Recusado",
++                        "Não é possível equipar esta espada agora."
++                    )
++                end
+             end
+         end
+-    end)
++    )
+ end
+ 
+ return Servico
+--- /dev/null
++++ b/ServerScriptService/Services/ServicoApresentacaoInventario.luau
+@@ -0,0 +1,309 @@
++--!strict
++
++local Armazenamento = game:GetService("ReplicatedStorage")
++local Ciclo = game:GetService("RunService")
++local Configuracao = require(Armazenamento.Shared.Config.ConfiguracaoInventario)
++local Regras = require(Armazenamento.Shared.Combat.RegrasInventario)
++local Registro = require(script.Parent.RegistroCombateInventario)
++local Visual = require(script.Parent.VisualInventario)
++
++local Servico = {}
++local sessoes: { [Player]: any } = {}
++local versoes: { [Player]: number } = {}
++local observacoes: { [Player]: { RBXScriptConnection } } = {}
++local ultimasAberturas: { [Player]: number } = {}
++local combate: any
++local dados: any
++local remoto: RemoteEvent
++
++local function equiparArmaAtual(jogador: Player, humanoide: Humanoid)
++    local mochila = jogador:FindFirstChildOfClass("Backpack")
++    if not mochila or humanoide.Health <= 0 then
++        return
++    end
++    for _, ferramenta in mochila:GetChildren() do
++        if
++            ferramenta:IsA("Tool")
++            and ferramenta:GetAttribute("ItemType") == "Weapon"
++            and ferramenta:GetAttribute("WeaponLevel") == jogador:GetAttribute("WeaponLevel")
++        then
++            humanoide:EquipTool(ferramenta)
++            return
++        end
++    end
++end
++
++function Servico.Encerrar(jogador: Player, imediato: boolean)
++    local sessao = sessoes[jogador]
++    if not sessao or (sessao.Fechando and not imediato) then
++        return
++    end
++    sessao.Fechando = true
++    remoto:FireClient(jogador, "FecharInventario", sessao.Versao, imediato)
++
++    local function concluir()
++        if sessoes[jogador] ~= sessao then
++            return
++        end
++        sessoes[jogador] = nil
++        Visual.Destruir(sessao.Visual)
++        jogador:SetAttribute("InventarioAberto", false)
++        if sessao.Humanoide.Parent and sessao.Humanoide.Health > 0 then
++            if not jogador:GetAttribute("Ragdoll") and not jogador:GetAttribute("Atordoado") then
++                sessao.Humanoide.AutoRotate = sessao.RotacaoAnterior
++            end
++            combate:AtualizarMovimento(jogador)
++            if not sessao.Humanoide.PlatformStand then
++                equiparArmaAtual(jogador, sessao.Humanoide)
++            end
++        end
++        remoto:FireClient(jogador, "InventarioEncerrado", sessao.Versao, imediato)
++    end
++
++    if imediato then
++        concluir()
++    else
++        if sessao.Visual.Espada then
++            sessao.Visual.Espada:Destroy()
++            sessao.Visual.Espada = nil
++        end
++        local sucesso = pcall(Visual.Reproduzir, sessao.Visual, "GuardarMochila", false)
++        if sucesso then
++            task.delay(Configuracao.DuracaoFechamento, concluir)
++        else
++            concluir()
++        end
++    end
++end
++
++local function abrir(jogador: Player)
++    local agora = workspace:GetServerTimeNow()
++    if sessoes[jogador] or agora - (ultimasAberturas[jogador] or -math.huge) < 0.5 then
++        return
++    end
++    ultimasAberturas[jogador] = agora
++
++    local personagem = jogador.Character
++    local humanoide = personagem and personagem:FindFirstChildOfClass("Humanoid")
++    local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart") :: BasePart?
++    local disponivelEm = tonumber(jogador:GetAttribute("InventarioDisponivelEm")) or 0
++    local restante = Regras.TempoRestante(agora, disponivelEm)
++    local permitido = humanoide
++        and raiz
++        and Regras.PodeAbrir({
++            Vivo = humanoide.Health > 0,
++            NoChao = humanoide.FloorMaterial ~= Enum.Material.Air,
++            Acao = jogador:GetAttribute("CombatAction") or "Idle",
++            Impedido = humanoide.Sit
++                or humanoide.PlatformStand
++                or jogador:GetAttribute("Ragdoll")
++                or jogador:GetAttribute("Atordoado")
++                or jogador:GetAttribute("AgarradoElemental")
++                or jogador:GetAttribute("RecuperandoAtaque")
++                or jogador:GetAttribute("RecuperandoCombo"),
++            Carregando = jogador:GetAttribute("CarryingVulnerableCargo") == true,
++            Agora = agora,
++            DisponivelEm = disponivelEm,
++        })
++    if not permitido then
++        remoto:FireClient(
++            jogador,
++            "AberturaRecusada",
++            if restante > 0
++                then string.format("Aguarde %ds sem combater para abrir a mochila.", restante)
++                else "Não é possível abrir a mochila agora."
++        )
++        return
++    end
++
++    local visual: any
++    local sucesso, erro = pcall(function()
++        visual = Visual.Criar(personagem :: Model)
++        Visual.Reproduzir(visual, "AbrirMochila", false)
++    end)
++    if not sucesso then
++        if visual then
++            Visual.Destruir(visual)
++        end
++        warn("[Inventário] Falha de apresentação: " .. tostring(erro))
++        remoto:FireClient(jogador, "AberturaRecusada", "A mochila ainda não está disponível.")
++        return
++    end
++
++    versoes[jogador] = (versoes[jogador] or 0) + 1
++    local sessao = {
++        Versao = versoes[jogador],
++        Visual = visual,
++        Humanoide = humanoide :: Humanoid,
++        Personagem = personagem,
++        Raiz = raiz :: BasePart,
++        Posicao = (raiz :: BasePart).Position,
++        RotacaoAnterior = (humanoide :: Humanoid).AutoRotate,
++        Fechando = false,
++        Pronto = false,
++        UltimaDemonstracao = -math.huge,
++    }
++    sessoes[jogador] = sessao
++    jogador:SetAttribute("AtaqueMantido", false)
++    jogador:SetAttribute("CorridaSolicitada", false)
++    jogador:SetAttribute("InventarioAberto", true)
++    sessao.Humanoide:UnequipTools()
++    sessao.Humanoide.AutoRotate = false
++    sessao.Raiz.AssemblyLinearVelocity = Vector3.zero
++    combate:AtualizarMovimento(jogador)
++    remoto:FireClient(jogador, "AberturaAutorizada", sessao.Versao)
++
++    task.delay(Configuracao.DuracaoAbertura, function()
++        if sessoes[jogador] == sessao and not sessao.Fechando then
++            sessao.Pronto = true
++            Visual.MoverMochila(visual, false)
++            Visual.AbrirTampa(visual, true)
++            local reproduziu = pcall(Visual.Reproduzir, visual, "ProcurarMochila", true)
++            if not reproduziu then
++                Servico.Encerrar(jogador, true)
++            end
++        end
++    end)
++end
++
++function Servico.Processar(jogador: Player, acao: any, identificador: any, versao: any): boolean
++    if acao == "AbrirInventario" then
++        abrir(jogador)
++        return true
++    end
++    if acao ~= "FecharInventario" and acao ~= "DemonstrarEspada" then
++        return false
++    end
++    local sessao = sessoes[jogador]
++    if not sessao or versao ~= sessao.Versao then
++        return true
++    end
++    if acao == "FecharInventario" then
++        Servico.Encerrar(jogador, false)
++        return true
++    end
++    if sessao.Fechando or not sessao.Pronto or os.clock() - sessao.UltimaDemonstracao < 0.15 then
++        return true
++    end
++    if identificador ~= nil then
++        if typeof(identificador) ~= "string" or #identificador > 64 then
++            return true
++        end
++        local colecao = dados:ObterEspadas(jogador)
++        if not colecao[identificador] then
++            return true
++        end
++    end
++    sessao.UltimaDemonstracao = os.clock()
++    local sucesso = pcall(Visual.Demonstrar, sessao.Visual, sessao.Personagem, identificador)
++    if not sucesso then
++        Servico.Encerrar(jogador, true)
++    end
++    return true
++end
++
++function Servico.SessaoValida(jogador: Player, versao: any): boolean
++    local sessao = sessoes[jogador]
++    return sessao ~= nil and sessao.Pronto and not sessao.Fechando and sessao.Versao == versao
++end
++
++function Servico.LiberarJogador(jogador: Player)
++    Servico.Encerrar(jogador, true)
++    for _, conexao in observacoes[jogador] or {} do
++        conexao:Disconnect()
++    end
++    observacoes[jogador] = nil
++    versoes[jogador] = nil
++    ultimasAberturas[jogador] = nil
++end
++
++function Servico.RegistrarJogador(jogador: Player)
++    Servico.LiberarJogador(jogador)
++    local conexoes: { RBXScriptConnection } = {}
++    local conexaoVida: RBXScriptConnection?
++    observacoes[jogador] = conexoes
++
++    local function observarPersonagem(personagem: Model)
++        if conexaoVida then
++            conexaoVida:Disconnect()
++            local indice = table.find(conexoes, conexaoVida)
++            if indice then
++                table.remove(conexoes, indice)
++            end
++        end
++        local humanoide = personagem:WaitForChild("Humanoid", 10) :: Humanoid?
++        if not humanoide or jogador.Character ~= personagem or observacoes[jogador] ~= conexoes then
++            return
++        end
++        local vidaAnterior = humanoide.Health
++        conexaoVida = humanoide.HealthChanged:Connect(function(vida)
++            if vida < vidaAnterior then
++                Registro.Registrar(jogador)
++                Servico.Encerrar(jogador, true)
++            end
++            vidaAnterior = vida
++        end)
++        table.insert(conexoes, conexaoVida :: RBXScriptConnection)
++    end
++
++    table.insert(conexoes, jogador.CharacterAdded:Connect(observarPersonagem))
++    table.insert(
++        conexoes,
++        jogador.CharacterRemoving:Connect(function()
++            Servico.Encerrar(jogador, true)
++        end)
++    )
++    table.insert(
++        conexoes,
++        jogador:GetAttributeChangedSignal("CombatAction"):Connect(function()
++            local acao = jogador:GetAttribute("CombatAction")
++            if acao == "Attacking" or acao == "Bloqueando" then
++                Registro.Registrar(jogador)
++            end
++            if acao ~= "Idle" then
++                Servico.Encerrar(jogador, true)
++            end
++        end)
++    )
++    table.insert(
++        conexoes,
++        jogador:GetAttributeChangedSignal("InventarioDisponivelEm"):Connect(function()
++            Servico.Encerrar(jogador, true)
++        end)
++    )
++    if jogador.Character then
++        task.defer(observarPersonagem, jogador.Character)
++    end
++end
++
++function Servico.Inicializar(servicoCombate: any, servicoDados: any, evento: RemoteEvent)
++    combate = servicoCombate
++    dados = servicoDados
++    remoto = evento
++    local acumulado = 0
++    Ciclo.Heartbeat:Connect(function(intervalo)
++        acumulado += intervalo
++        if acumulado < 0.1 then
++            return
++        end
++        acumulado = 0
++        for jogador, sessao in sessoes do
++            if
++                jogador.Character ~= sessao.Personagem
++                or not sessao.Raiz.Parent
++                or sessao.Humanoide.Health <= 0
++                or sessao.Humanoide.PlatformStand
++                or sessao.Humanoide.Sit
++                or sessao.Visual.Modelo.Parent ~= sessao.Personagem
++                or jogador:GetAttribute("Ragdoll")
++                or jogador:GetAttribute("Atordoado")
++                or jogador:GetAttribute("AgarradoElemental")
++                or (sessao.Raiz.Position - sessao.Posicao).Magnitude > 8
++            then
++                Servico.Encerrar(jogador, true)
++            end
++        end
++    end)
++end
++
++return Servico
+--- /dev/null
++++ b/ServerScriptService/Services/VisualInventario.luau
+@@ -0,0 +1,244 @@
++--!strict
++
++local Animacoes = game:GetService("TweenService")
++local Configuracao = require(game.ReplicatedStorage.Shared.Config.ConfiguracaoInventario)
++local Montagem = require(script.Parent.MontagemArmasService)
++
++local Visual = {}
++local posicaoTampa = CFrame.new(0, 0.555, 0.4025)
++
++local function criarVinculo(origem: BasePart, destino: BasePart)
++    local vinculo = Instance.new("WeldConstraint")
++    vinculo.Part0 = origem
++    vinculo.Part1 = destino
++    vinculo.Parent = destino
++end
++
++function Visual.Criar(personagem: Model): any
++    local origem = game.ReplicatedStorage:FindFirstChild("MochilaInventario")
++    assert(origem and origem:IsA("Model"), "Modelo da mochila indisponível")
++    assert(origem:GetAttribute("PreparadaInventario"), "Modelo da mochila não foi preparado")
++
++    local humanoide = personagem:FindFirstChildOfClass("Humanoid")
++    local raiz = personagem:FindFirstChild("HumanoidRootPart") :: BasePart
++    assert(humanoide and raiz, "Personagem incompleto")
++
++    local modelo = origem:Clone()
++    modelo.Name = "MochilaInventarioAtiva"
++    modelo:PivotTo(CFrame.identity)
++
++    local centro = Instance.new("Part")
++    centro.Name = "RaizMochila"
++    centro.Size = Vector3.one * 0.1
++    centro.Transparency = 1
++    centro.CFrame = CFrame.identity
++    centro.Parent = modelo
++
++    local tampa = centro:Clone()
++    tampa.Name = "PivoTampa"
++    tampa.CFrame = posicaoTampa
++    tampa.Parent = modelo
++
++    for _, objeto in modelo:GetDescendants() do
++        if objeto:IsA("BasePart") then
++            objeto.Anchored = false
++            objeto.CanCollide = false
++            objeto.CanTouch = false
++            objeto.CanQuery = false
++            objeto.Massless = true
++
++            if objeto ~= centro and objeto ~= tampa then
++                local parteTampa = false
++                local ancestral: Instance? = objeto
++                while ancestral and ancestral ~= modelo do
++                    if ancestral.Name:find("Tampa") then
++                        parteTampa = true
++                    end
++                    ancestral = ancestral.Parent
++                end
++                criarVinculo(if parteTampa then tampa else centro, objeto)
++            end
++        end
++    end
++
++    local articulacao = Instance.new("Motor6D")
++    articulacao.Name = "ArticulacaoTampa"
++    articulacao.Part0 = centro
++    articulacao.Part1 = tampa
++    articulacao.C0 = tampa.CFrame
++    articulacao.Parent = centro
++
++    modelo.PrimaryPart = centro
++    modelo:PivotTo(raiz.CFrame * CFrame.new(0.5, -0.3, 0.9))
++    modelo.Parent = personagem
++
++    local suporte = Instance.new("Motor6D")
++    suporte.Name = "SuporteMochila"
++    suporte.Part0 = raiz
++    suporte.Part1 = centro
++    suporte.C0 = CFrame.new(0.5, -0.3, 0.9)
++    suporte.Parent = centro
++
++    return {
++        Modelo = modelo,
++        Suporte = suporte,
++        Tampa = articulacao,
++        Humanoide = humanoide,
++        Trilha = nil,
++        Animacoes = {},
++        Conexoes = {},
++        Espada = nil,
++        Destruido = false,
++    }
++end
++
++function Visual.Reproduzir(visual: any, nome: string, repeticao: boolean)
++    if visual.Destruido then
++        return
++    end
++    if visual.Trilha then
++        local anterior = visual.Trilha
++        anterior:Stop(0.15)
++        task.delay(0.2, function()
++            anterior:Destroy()
++        end)
++    end
++    for _, conexao in visual.Conexoes do
++        conexao:Disconnect()
++    end
++    table.clear(visual.Conexoes)
++
++    local identificador = (Configuracao.Animacoes :: any)[nome]
++    assert(identificador and identificador ~= "", "Animação do inventário indisponível")
++    local animador = visual.Humanoide:FindFirstChildOfClass("Animator")
++    assert(animador, "Animator ausente")
++    local animacao = Instance.new("Animation")
++    animacao.AnimationId = identificador
++    local trilha = animador:LoadAnimation(animacao)
++    animacao:Destroy()
++    trilha.Priority = Enum.AnimationPriority.Action4
++    trilha.Looped = repeticao
++    visual.Trilha = trilha
++
++    if nome == "AbrirMochila" then
++        table.insert(
++            visual.Conexoes,
++            trilha:GetMarkerReachedSignal("Apoiar"):Connect(function()
++                Visual.MoverMochila(visual, false)
++            end)
++        )
++        table.insert(
++            visual.Conexoes,
++            trilha:GetMarkerReachedSignal("Abrir"):Connect(function()
++                Visual.AbrirTampa(visual, true)
++            end)
++        )
++    elseif nome == "GuardarMochila" then
++        table.insert(
++            visual.Conexoes,
++            trilha:GetMarkerReachedSignal("Fechar"):Connect(function()
++                Visual.AbrirTampa(visual, false)
++            end)
++        )
++        table.insert(
++            visual.Conexoes,
++            trilha:GetMarkerReachedSignal("Recolher"):Connect(function()
++                Visual.MoverMochila(visual, true)
++            end)
++        )
++    end
++    trilha:Play(0.15)
++end
++
++function Visual.MoverMochila(visual: any, recolher: boolean)
++    if visual.Destruido then
++        return
++    end
++    local posicao = if recolher then CFrame.new(0.5, -0.3, 0.9) else CFrame.new(0, -2.3, -1.8)
++    local animacao = Animacoes:Create(visual.Suporte, TweenInfo.new(0.3), { C0 = posicao })
++    table.insert(visual.Animacoes, animacao)
++    animacao:Play()
++end
++
++function Visual.AbrirTampa(visual: any, abrir: boolean)
++    if visual.Destruido then
++        return
++    end
++    local posicao = posicaoTampa * CFrame.Angles(if abrir then math.rad(110) else 0, 0, 0)
++    local animacao = Animacoes:Create(visual.Tampa, TweenInfo.new(0.2), { C0 = posicao })
++    table.insert(visual.Animacoes, animacao)
++    animacao:Play()
++end
++
++function Visual.Demonstrar(visual: any, personagem: Model, identificador: string?)
++    if visual.Espada then
++        visual.Espada:Destroy()
++        visual.Espada = nil
++    end
++    if not identificador then
++        Visual.Reproduzir(visual, "ProcurarMochila", true)
++        return
++    end
++
++    local definicao =
++        require(game.ReplicatedStorage.Shared.Definitions.WeaponDefinitions).ObterPorId(
++            identificador
++        )
++    local previas = game.ReplicatedStorage:FindFirstChild("PreviasEspadas")
++    local origem = previas and previas:FindFirstChild(identificador)
++    local mao = personagem:FindFirstChild("Right Arm") :: BasePart
++    assert(definicao and origem and origem:IsA("Model") and mao, "Espada indisponível")
++
++    local ferramenta = Montagem.MontarArma(definicao, origem, 0, Enum.HumanoidRigType.R6)
++    local copia = Instance.new("Model")
++    copia.Name = "EspadaDemonstracao"
++    local cabo = ferramenta:FindFirstChild("Handle") :: BasePart
++    local visualArma = ferramenta:FindFirstChild("Visual") :: Model
++    assert(cabo and visualArma, "Espada sem geometria")
++    local destino = mao.CFrame
++        * CFrame.new(0, -1, 0)
++        * CFrame.Angles(-math.pi / 2, 0, 0)
++        * ferramenta.Grip:Inverse()
++    visualArma:PivotTo(destino * cabo.CFrame:Inverse() * visualArma:GetPivot())
++    cabo.CFrame = destino
++    for _, objeto in ferramenta:GetChildren() do
++        objeto.Parent = copia
++    end
++    ferramenta:Destroy()
++    for _, objeto in copia:GetDescendants() do
++        if objeto:IsA("BasePart") then
++            objeto.Anchored = false
++            objeto.CanCollide = false
++            objeto.CanTouch = false
++            objeto.CanQuery = false
++            objeto.Massless = true
++            criarVinculo(mao, objeto)
++        end
++    end
++    copia.Parent = personagem
++    visual.Espada = copia
++    Visual.Reproduzir(visual, (Configuracao.PosesEspadas :: any)[identificador], true)
++end
++
++function Visual.Destruir(visual: any)
++    if visual.Destruido then
++        return
++    end
++    visual.Destruido = true
++    for _, conexao in visual.Conexoes do
++        conexao:Disconnect()
++    end
++    for _, animacao in visual.Animacoes do
++        animacao:Cancel()
++    end
++    if visual.Trilha then
++        visual.Trilha:Stop(0.1)
++        visual.Trilha:Destroy()
++    end
++    if visual.Espada then
++        visual.Espada:Destroy()
++    end
++    visual.Modelo:Destroy()
++end
++
++return Visual
+--- /dev/null
++++ b/ServerScriptService/Services/RegistroCombateInventario.luau
+@@ -0,0 +1,15 @@
++--!strict
++
++local Configuracao = require(game.ReplicatedStorage.Shared.Config.ConfiguracaoInventario)
++local Registro = {}
++
++function Registro.Registrar(jogador: any)
++    if typeof(jogador) == "Instance" and jogador:IsA("Player") then
++        jogador:SetAttribute(
++            "InventarioDisponivelEm",
++            workspace:GetServerTimeNow() + Configuracao.TempoSemCombate
++        )
++    end
++end
++
++return Registro
+--- /dev/null
++++ b/ServerScriptService/Dev/PrepararMochilaInventario.luau
+@@ -0,0 +1,53 @@
++--!strict
++
++-- Aplicação em Edit após importar o GLB; não modifica objetos do mapa.
++local Preparador = {}
++
++local cores = {
++    ["Corpo/Cube"] = Vector3.new(0.085, 0.031, 0.014),
++    ["Corpo/Cube2"] = Vector3.new(0.16, 0.065, 0.026),
++    ["Corpo/Cube3"] = Vector3.new(0.52, 0.35, 0.17),
++    ["Corpo/Cube4"] = Vector3.new(0.46, 0.25, 0.07),
++    ["Tampa/Cube.030"] = Vector3.new(0.46, 0.25, 0.07),
++    ["Tampa/Cube.0302"] = Vector3.new(0.16, 0.065, 0.026),
++    ["Tampa/Cube.0303"] = Vector3.new(0.085, 0.031, 0.014),
++    ["Alca/Cube.025"] = Vector3.new(0.085, 0.031, 0.014),
++}
++
++local function converterCanal(valor: number): number
++    return if valor <= 0.0031308 then valor * 12.92 else 1.055 * valor ^ (1 / 2.4) - 0.055
++end
++
++function Preparador.Aplicar(): any
++    local modelo = game.ReplicatedStorage:FindFirstChild("MochilaInventario") :: Model
++    assert(modelo and modelo:IsA("Model"), "Importe a mochila antes de preparar")
++    local quadro, tamanho = modelo:GetBoundingBox()
++    modelo.WorldPivot = quadro
++    modelo:PivotTo(CFrame.identity)
++    modelo:ScaleTo(modelo:GetScale() * 1.37 / tamanho.Y)
++
++    local quantidade = 0
++    for _, objeto in modelo:GetDescendants() do
++        if objeto:IsA("BasePart") then
++            local chave = (objeto.Parent :: Instance).Name .. "/" .. objeto.Name
++            local cor = cores[chave]
++            assert(cor, "Material sem correspondência: " .. chave)
++            objeto.Color =
++                Color3.new(converterCanal(cor.X), converterCanal(cor.Y), converterCanal(cor.Z))
++            objeto.Material = if chave:find("Cube4") or chave == "Tampa/Cube.030"
++                then Enum.Material.Metal
++                else Enum.Material.Fabric
++            objeto.Anchored = true
++            objeto.CanCollide = false
++            objeto.CanTouch = false
++            objeto.CanQuery = false
++            quantidade += 1
++        end
++    end
++    modelo:SetAttribute("PreparadaInventario", true)
++    game:GetService("ChangeHistoryService"):SetWaypoint("Preparar mochila do inventário")
++    local _, dimensoes = modelo:GetBoundingBox()
++    return { Pecas = quantidade, Tamanho = tostring(dimensoes) }
++end
++
++return Preparador
+--- /dev/null
++++ b/ServerScriptService/Dev/PrevisualizarInventario.luau
+@@ -0,0 +1,54 @@
++--!strict
++
++-- Prévia estática em Edit. Não inicia o jogo nem executa os serviços de inventário.
++local Previa = {}
++local estado: any
++
++function Previa.Limpar()
++    if not estado then
++        return
++    end
++    estado.Apresentacao.Destruir()
++    estado.Modulo:Destroy()
++    estado.Tela:Destroy()
++    estado.Camera.CFrame = estado.QuadroAnterior
++    estado = nil
++end
++
++function Previa.Criar()
++    Previa.Limpar()
++    local personagem = workspace:FindFirstChild("PreviaTemporariaInventarioR6") :: Model
++    assert(personagem, "Crie um manequim R6 temporário para a prévia")
++    local camera = workspace.CurrentCamera :: Camera
++    local quadroAnterior = camera.CFrame
++    camera.CFrame = CFrame.lookAt(Vector3.new(0.85, 504.1, -5), Vector3.new(0.85, 502.7, 0))
++    local tela = Instance.new("ScreenGui")
++    tela.Name = "PreviaTemporariaCardsInventario"
++    tela.DisplayOrder = 110
++    tela.Parent = game.StarterGui
++    local quadro = Instance.new("Frame")
++    quadro.AnchorPoint = Vector2.new(0.5, 0.5)
++    quadro.Parent = tela
++    local modulo = game.ReplicatedStorage.Client.UI.ApresentacaoInventario:Clone()
++    modulo.Name = "ApresentacaoInventarioPreviaTemporaria"
++    modulo.Parent = game.ReplicatedStorage.Client.UI
++    local apresentacao = require(modulo).Criar(
++        tela,
++        { Character = personagem } :: any,
++        quadro,
++        function() end,
++        function() end
++    )
++    estado = {
++        Apresentacao = apresentacao,
++        Modulo = modulo,
++        Tela = tela,
++        Camera = camera,
++        QuadroAnterior = quadroAnterior,
++    }
++    apresentacao.Ativo = true
++    apresentacao.MostrarCards()
++    return "Prévia estática criada"
++end
++
++return Previa
+--- /dev/null
++++ b/ServerScriptService/Tests/RegrasInventarioTest.luau
+@@ -0,0 +1,37 @@
++--!strict
++
++return function()
++    local Regras = require(game.ReplicatedStorage.Shared.Combat.RegrasInventario)
++    local estado: { [string]: any } = {
++        Vivo = true,
++        NoChao = true,
++        Acao = "Idle",
++        Impedido = false,
++        Carregando = false,
++        Agora = 100,
++        DisponivelEm = 130,
++    }
++
++    assert(not Regras.PodeAbrir(estado), "Inventário deve respeitar os 30 segundos")
++    assert(Regras.TempoRestante(129.1, 130) == 1, "Contagem deve arredondar para cima")
++    estado.Agora = 130
++    assert(Regras.PodeAbrir(estado), "Deve liberar exatamente no fim do prazo")
++    estado.DisponivelEm = 0
++    assert(Regras.PodeAbrir(estado), "Jogador sem combate prévio pode abrir")
++
++    for _, acao in { "Attacking", "Dodging", "Bloqueando", "Ragdoll", "Atordoado" } do
++        estado.Acao = acao
++        assert(not Regras.PodeAbrir(estado), "Ação impeditiva: " .. acao)
++    end
++    estado.Acao = "Idle"
++    for _, atributo in { "Vivo", "NoChao" } do
++        estado[atributo] = false
++        assert(not Regras.PodeAbrir(estado), "Pré-condição necessária: " .. atributo)
++        estado[atributo] = true
++    end
++    for _, atributo in { "Impedido", "Carregando" } do
++        estado[atributo] = true
++        assert(not Regras.PodeAbrir(estado), "Condição deve impedir abertura: " .. atributo)
++        estado[atributo] = false
++    end
++end

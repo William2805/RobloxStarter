@@ -1,0 +1,22 @@
+{
+    "criador": "10142218610",
+    "modelo": "111443207988384",
+    "animacoes_revisao_2": {
+        "AbrirMochila": "112096283782634",
+        "ProcurarMochila": "115058774417932",
+        "GuardarMochila": "80588854477790",
+        "DemonstrarInicial": "83173173356454",
+        "DemonstrarAprimorada": "127803973911579"
+    },
+    "imagens": {
+        "painel": "97703220895196",
+        "icones": "126003144755974",
+        "roda_descartada": "121992297042919"
+    },
+    "modelo_no_studio": "ReplicatedStorage.MochilaInventario",
+    "dimensoes_studs": [1.7, 1.37, 1.06547],
+    "meshparts": 8,
+    "novos_assets": 9,
+    "revisoes_de_animacoes": 5,
+    "correcoes_locais": "Cores sRGB, pivot centralizado, orientação e partes ancoradas. O pacote publicado mantém a importação original; ao reinserir, aplicar PrepararMochilaInventario.Aplicar()."
+}

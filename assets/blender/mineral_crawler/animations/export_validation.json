@@ -1,0 +1,61 @@
+{
+  "source_bones": 22,
+  "source_triangles": 2788,
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "root_weighted": false,
+  "files": {
+    "Rig": {
+      "bones": 22,
+      "actions": 0,
+      "uv": true,
+      "fps": 30,
+      "max_pose_position_error": 0,
+      "frame_range": null
+    },
+    "Idle": {
+      "bones": 22,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_position_error": 1.4936881168057522e-06,
+      "frame_range": [
+        1.0,
+        91.0
+      ]
+    },
+    "Walk": {
+      "bones": 22,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_position_error": 1.6107045551385475e-06,
+      "frame_range": [
+        1.0,
+        37.0
+      ]
+    },
+    "Attack": {
+      "bones": 22,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_position_error": 1.4936881168057522e-06,
+      "frame_range": [
+        1.0,
+        40.0
+      ]
+    },
+    "Death": {
+      "bones": 22,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_position_error": 2.496467097927745e-06,
+      "frame_range": [
+        1.0,
+        67.0
+      ]
+    }
+  }
+}

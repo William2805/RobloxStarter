@@ -1,0 +1,35 @@
+{
+  "mesh": "CaveGuardian",
+  "triangles": 10194,
+  "vertices": 5451,
+  "bounds_m": [
+    [
+      -4.160491943359375,
+      4.12183952331543
+    ],
+    [
+      -1.6982576847076416,
+      1.253157377243042
+    ],
+    [
+      -0.02637004852294922,
+      6.007685661315918
+    ]
+  ],
+  "uv_maps": 1,
+  "atlas_resolution": [
+    2048,
+    2048
+  ],
+  "degenerate_triangles": 0,
+  "source_pieces": 143,
+  "rigged": false,
+  "animated": false,
+  "fbx_roundtrip": {
+    "meshes": 1,
+    "triangles": 10194,
+    "uv_preserved": true,
+    "texture_images": 2,
+    "finite_vertices": true
+  }
+}

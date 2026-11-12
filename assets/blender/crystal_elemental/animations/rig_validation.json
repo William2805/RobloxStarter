@@ -1,0 +1,153 @@
+{
+  "bones": 17,
+  "triangles": 11064,
+  "vertices": 5780,
+  "source_pieces": 100,
+  "clips": {
+    "Idle": {
+      "frames": [
+        1,
+        121
+      ],
+      "seconds": 4.0,
+      "loop": true,
+      "loop_matrix_error": 0.0,
+      "max_ground_correction": 1.1682235859206233e-07,
+      "max_ik_clamp": 0
+    },
+    "Rise": {
+      "frames": [
+        1,
+        121
+      ],
+      "seconds": 4.0,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 0.06200740265224558,
+      "max_ik_clamp": 0
+    },
+    "CombatIdle": {
+      "frames": [
+        1,
+        91
+      ],
+      "seconds": 3.0,
+      "loop": true,
+      "loop_matrix_error": 4.9438343552834445e-18,
+      "max_ground_correction": 6.199158046561082e-08,
+      "max_ik_clamp": 0
+    },
+    "Walk": {
+      "frames": [
+        1,
+        85
+      ],
+      "seconds": 2.8,
+      "loop": true,
+      "loop_matrix_error": 1.7567367373103133e-17,
+      "max_ground_correction": 3.004101666726007e-07,
+      "max_ik_clamp": 0
+    },
+    "Attack1": {
+      "frames": [
+        1,
+        55
+      ],
+      "seconds": 1.8,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8120086291096473e-07,
+      "max_ik_clamp": 0
+    },
+    "Attack2": {
+      "frames": [
+        1,
+        55
+      ],
+      "seconds": 1.8,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8120086291096473e-07,
+      "max_ik_clamp": 0
+    },
+    "Attack3": {
+      "frames": [
+        1,
+        61
+      ],
+      "seconds": 2.0,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8120086291096473e-07,
+      "max_ik_clamp": 0
+    },
+    "Attack4": {
+      "frames": [
+        1,
+        109
+      ],
+      "seconds": 3.6,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8120086291096473e-07,
+      "max_ik_clamp": 0
+    },
+    "bean": {
+      "frames": [
+        1,
+        181
+      ],
+      "seconds": 6.0,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 1.8120086291096473e-07,
+      "max_ik_clamp": 0
+    },
+    "Death": {
+      "frames": [
+        1,
+        181
+      ],
+      "seconds": 6.0,
+      "loop": false,
+      "loop_matrix_error": null,
+      "max_ground_correction": 0.6854550916003319,
+      "max_ik_clamp": 0
+    }
+  },
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "transitions": {
+    "Idle -> Rise": 0.0,
+    "Rise -> CombatIdle": 0.0,
+    "CombatIdle -> Attack1": 4.9438343552834445e-18,
+    "Attack1 -> Attack2": 0.0,
+    "Attack2 -> Attack3": 0.0,
+    "Attack3 -> Attack4": 0.0,
+    "Attack4 -> CombatIdle": 0.0,
+    "CombatIdle -> bean": 4.9438343552834445e-18,
+    "bean -> CombatIdle": 0.0,
+    "CombatIdle -> Death": 2.3245811462402344e-06
+  },
+  "death_hold_error": 0.0,
+  "revision": "Combat hinge chains; reaching hand and full leg collapse",
+  "combat_max_frame_rotation_degrees": {
+    "Attack1": 22.209079792006733,
+    "Attack2": 22.399139419763266,
+    "Attack3": 23.506518176976424,
+    "Attack4": 33.812524869622315,
+    "bean": 27.02769901765331,
+    "Death": 10.986453670009393
+  },
+  "death_feet_floor": {
+    "R": 9.923175725568001e-09,
+    "L": -1.9127675665586708e-08
+  },
+  "death_shin_vertical_ratio": {
+    "R": 0.5655408219791208,
+    "L": 0.5627984070760571
+  },
+  "bean_charge_seconds": 3.5,
+  "death_energy_final": 0,
+  "degenerate_triangles": 0
+}

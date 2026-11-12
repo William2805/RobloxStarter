@@ -1,0 +1,90 @@
+{
+  "source_bones": 15,
+  "source_triangles": 10194,
+  "max_influences": 1,
+  "unweighted_vertices": 0,
+  "root_weighted": false,
+  "files": {
+    "Rig": {
+      "bones": 15,
+      "actions": 0,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 0,
+      "sampled_frames": 0,
+      "frame_range": null
+    },
+    "Idle": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 2.228835301558433e-06,
+      "sampled_frames": 121,
+      "frame_range": [
+        1.0,
+        121.0
+      ]
+    },
+    "Walk": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 2.0887686425671802e-06,
+      "sampled_frames": 73,
+      "frame_range": [
+        1.0,
+        73.0
+      ]
+    },
+    "Attack1": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 2.068203875171837e-06,
+      "sampled_frames": 61,
+      "frame_range": [
+        1.0,
+        61.0
+      ]
+    },
+    "Attack2": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 2.132480599880018e-06,
+      "sampled_frames": 61,
+      "frame_range": [
+        1.0,
+        61.0
+      ]
+    },
+    "Attack3": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 1.9222497940063477e-06,
+      "sampled_frames": 91,
+      "frame_range": [
+        1.0,
+        91.0
+      ]
+    },
+    "Death": {
+      "bones": 15,
+      "actions": 1,
+      "uv": true,
+      "fps": 30,
+      "max_pose_or_direction_error": 1.9094429587890324e-06,
+      "sampled_frames": 106,
+      "frame_range": [
+        1.0,
+        106.0
+      ]
+    }
+  }
+}

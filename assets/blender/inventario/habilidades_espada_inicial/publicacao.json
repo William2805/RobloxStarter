@@ -1,0 +1,161 @@
+{
+    "criador": "10142218610",
+    "tipo": "Animation",
+    "rigue": "R6",
+    "origem": "Blender 5.2",
+    "revisao": 2,
+    "animacoes": {
+        "AvancoOnda": "85022455721004",
+        "SequenciaOnda": "117947341775440",
+        "RecuperacaoOnda": "82574556443343",
+        "PreparacaoRapida": "95147438861407",
+        "DisparoRapido": "104177671702005",
+        "CorteVendaval": "130978695513857"
+    },
+    "operacoes": {
+        "AvancoOnda": {
+            "path": "operations/dc9732ec-fa6b-4e1a-a2f1-82d2f46fac3c",
+            "operationId": "dc9732ec-fa6b-4e1a-a2f1-82d2f46fac3c",
+            "done": true,
+            "response": {
+                "path": "assets/85022455721004",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:23.559Z",
+                "assetId": "85022455721004",
+                "displayName": "Espada Inicial - Avanco Onda de Cortes",
+                "description": "Clipe R6 inedito criado no Blender para Onda de Cortes.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        },
+        "SequenciaOnda": {
+            "path": "operations/26553a96-8d5a-41de-a6cc-c50c35dfe69e",
+            "operationId": "26553a96-8d5a-41de-a6cc-c50c35dfe69e",
+            "done": true,
+            "response": {
+                "path": "assets/117947341775440",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:25.332Z",
+                "assetId": "117947341775440",
+                "displayName": "Espada Inicial - SequenciaOnda",
+                "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        },
+        "RecuperacaoOnda": {
+            "path": "operations/03495fd5-4d53-43a5-8079-5c9b0833f7ed",
+            "operationId": "03495fd5-4d53-43a5-8079-5c9b0833f7ed",
+            "done": true,
+            "response": {
+                "path": "assets/82574556443343",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:26.697Z",
+                "assetId": "82574556443343",
+                "displayName": "Espada Inicial - RecuperacaoOnda",
+                "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        },
+        "PreparacaoRapida": {
+            "path": "operations/81b2da0b-eaf5-42a2-824f-8b0f8191ada3",
+            "operationId": "81b2da0b-eaf5-42a2-824f-8b0f8191ada3",
+            "done": true,
+            "response": {
+                "path": "assets/95147438861407",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:28.539Z",
+                "assetId": "95147438861407",
+                "displayName": "Espada Inicial - PreparacaoRapida",
+                "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        },
+        "DisparoRapido": {
+            "path": "operations/b5ad870a-c3ca-452f-9df1-a2ee70f51b19",
+            "operationId": "b5ad870a-c3ca-452f-9df1-a2ee70f51b19",
+            "done": true,
+            "response": {
+                "path": "assets/104177671702005",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:29.663Z",
+                "assetId": "104177671702005",
+                "displayName": "Espada Inicial - DisparoRapido",
+                "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        },
+        "CorteVendaval": {
+            "path": "operations/189cb18d-e637-40b0-b2c3-67bdf2266afc",
+            "operationId": "189cb18d-e637-40b0-b2c3-67bdf2266afc",
+            "done": true,
+            "response": {
+                "path": "assets/130978695513857",
+                "revisionId": "2",
+                "revisionCreateTime": "2026-11-11T23:27:30.263Z",
+                "assetId": "130978695513857",
+                "displayName": "Espada Inicial - CorteVendaval",
+                "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+                "assetType": "Animation",
+                "creationContext": {
+                    "creator": {
+                        "userId": "10142218610"
+                    }
+                },
+                "moderationResult": {
+                    "moderationState": "Approved"
+                },
+                "state": "Active",
+                "isPublished": true
+            }
+        }
+    }
+}

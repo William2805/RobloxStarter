@@ -1,0 +1,21 @@
+{
+  "asset": "CaveGuardian",
+  "fps": 30,
+  "rig": "CaveGuardian_Rig.fbx",
+  "front_axis": "-Y",
+  "root_motion": false,
+  "anatomical_right_axis": "-X",
+  "walk_speed_authoring_units_per_second": 0.416666667,
+  "recommended_entry_fade_seconds": 0.15,
+  "combo_boundary_fade_seconds": 0.08,
+  "combo_order": ["Attack1", "Attack2", "Attack3"],
+  "clips": {
+    "Idle": {"frames": [1, 121], "seconds": 4.0, "looped": true, "priority": "Idle"},
+    "Walk": {"frames": [1, 73], "seconds": 2.4, "looped": true, "priority": "Movement"},
+    "Attack1": {"frames": [1, 61], "seconds": 2.0, "looped": false, "priority": "Action", "impact_frame": 34, "impact_seconds": 1.1, "hand": "Right", "next": "Attack2"},
+    "Attack2": {"frames": [1, 61], "seconds": 2.0, "looped": false, "priority": "Action", "impact_frame": 33, "impact_seconds": 1.066666667, "hand": "Left", "next": "Attack3"},
+    "Attack3": {"frames": [1, 91], "seconds": 3.0, "looped": false, "priority": "Action", "impact_frame": 47, "impact_seconds": 1.533333333, "recoil_frame": 51, "recoil_seconds": 1.666666667, "hand": "Both", "next": "Idle"},
+    "Death": {"frames": [1, 106], "seconds": 3.5, "looped": false, "priority": "Action4", "hold_frame": 67, "hold_seconds": 2.2}
+  },
+  "marker_note": "Blender pose markers are references; recreate Impact, Recoil and Hold events in Roblox Studio."
+}

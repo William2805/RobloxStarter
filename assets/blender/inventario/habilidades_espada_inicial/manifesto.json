@@ -1,0 +1,49 @@
+[
+  {
+    "nome": "AvancoOnda",
+    "duracao": 0.46,
+    "quadros": 47,
+    "marcadores": {}
+  },
+  {
+    "nome": "SequenciaOnda",
+    "duracao": 1.0,
+    "quadros": 101,
+    "marcadores": {
+      "21": "Corte1",
+      "41": "Corte2",
+      "61": "Corte3",
+      "81": "Corte4",
+      "101": "Corte5"
+    }
+  },
+  {
+    "nome": "RecuperacaoOnda",
+    "duracao": 1.0,
+    "quadros": 101,
+    "marcadores": {}
+  },
+  {
+    "nome": "PreparacaoRapida",
+    "duracao": 0.8,
+    "quadros": 81,
+    "marcadores": {}
+  },
+  {
+    "nome": "DisparoRapido",
+    "duracao": 0.35,
+    "quadros": 36,
+    "marcadores": {
+      "1": "Avancar",
+      "21": "Recuperar"
+    }
+  },
+  {
+    "nome": "CorteVendaval",
+    "duracao": 0.5,
+    "quadros": 51,
+    "marcadores": {
+      "26": "Lancar"
+    }
+  }
+]

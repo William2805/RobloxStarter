@@ -1,0 +1,33 @@
+{
+  "mesh": "MineralCrawler",
+  "triangles": 2788,
+  "vertices": 2168,
+  "bounds_m": [
+    [
+      -3.8784866333007812,
+      3.952681541442871
+    ],
+    [
+      -2.65805721282959,
+      2.151496648788452
+    ],
+    [
+      0.0,
+      4.615505218505859
+    ]
+  ],
+  "uv_maps": 1,
+  "atlas_resolution": [
+    2048,
+    2048
+  ],
+  "degenerate_triangles": 0,
+  "source_pieces": 45,
+  "rigged": false,
+  "animated": false,
+  "fbx_roundtrip": {
+    "meshes": 1,
+    "triangles": 2788,
+    "uv_preserved": true
+  }
+}

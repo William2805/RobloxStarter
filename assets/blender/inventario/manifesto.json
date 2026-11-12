@@ -1,0 +1,53 @@
+{
+  "clipes": [
+    {
+      "nome": "AbrirMochila",
+      "duracao": 1.0,
+      "repeticao": false,
+      "quadros": 25
+    },
+    {
+      "nome": "ProcurarMochila",
+      "duracao": 1.5,
+      "repeticao": true,
+      "quadros": 37
+    },
+    {
+      "nome": "GuardarMochila",
+      "duracao": 1.0,
+      "repeticao": false,
+      "quadros": 25
+    },
+    {
+      "nome": "DemonstrarInicial",
+      "duracao": 2.0,
+      "repeticao": true,
+      "quadros": 49
+    },
+    {
+      "nome": "DemonstrarAprimorada",
+      "duracao": 2.0,
+      "repeticao": true,
+      "quadros": 49
+    }
+  ],
+  "modelo": {
+    "altura_studs": 1.37,
+    "largura_studs": 1.7,
+    "frente": "Y negativo: bolso e fivelas",
+    "pecas": [
+      {
+        "nome": "Corpo",
+        "triangulos": 300
+      },
+      {
+        "nome": "Alca",
+        "triangulos": 36
+      },
+      {
+        "nome": "Tampa",
+        "triangulos": 60
+      }
+    ]
+  }
+}

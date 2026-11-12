@@ -1,0 +1,35 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Arquivos locais do Roblox Studio
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.autosave
+
+# Exportacoes de producao fazem parte dos assets versionados
+!assets/**/*.rbxm
+!assets/**/*.rbxmx
+
+# Temporarios e copias automaticas dos arquivos de autoria
+/tmp/
+*.blend[0-9]
+assets/**/revision_backups/
+
+# Logs, cache e sistema operacional
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# VS Code: preservar apenas a configuração compartilhada do projeto
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

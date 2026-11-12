@@ -1,0 +1,8 @@
+# Arquivos históricos, terceiros e cópias de validação.
+ServerStorage/**
+tmp/**
+output/**
+assets/analise_tsbg/**
+**/*[Bb]ackup*/**
+**/antes/**
+**/antes_*/**

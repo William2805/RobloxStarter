@@ -1,0 +1,122 @@
+[
+  {
+    "nome": "AvancoOnda",
+    "assetId": "85022455721004",
+    "path": "assets/85022455721004",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:46.824Z",
+    "displayName": "Espada Inicial - Avanco Onda de Cortes",
+    "description": "Clipe R6 inedito criado no Blender para Onda de Cortes.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "SequenciaOnda",
+    "assetId": "117947341775440",
+    "path": "assets/117947341775440",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:47.744Z",
+    "displayName": "Espada Inicial - SequenciaOnda",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "RecuperacaoOnda",
+    "assetId": "82574556443343",
+    "path": "assets/82574556443343",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:49.033Z",
+    "displayName": "Espada Inicial - RecuperacaoOnda",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "PreparacaoRapida",
+    "assetId": "95147438861407",
+    "path": "assets/95147438861407",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:49.668Z",
+    "displayName": "Espada Inicial - PreparacaoRapida",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "DisparoRapido",
+    "assetId": "104177671702005",
+    "path": "assets/104177671702005",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:50.613Z",
+    "displayName": "Espada Inicial - DisparoRapido",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "CorteVendaval",
+    "assetId": "130978695513857",
+    "path": "assets/130978695513857",
+    "revisionId": "3",
+    "revisionCreateTime": "2026-11-12T00:42:51.513Z",
+    "displayName": "Espada Inicial - CorteVendaval",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": {
+      "creator": {
+        "userId": "10142218610"
+      }
+    },
+    "moderationResult": {
+      "moderationState": "Approved"
+    },
+    "state": "Active",
+    "isPublished": true
+  }
+]

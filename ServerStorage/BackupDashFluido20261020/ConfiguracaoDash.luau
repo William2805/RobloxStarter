@@ -1,0 +1,25 @@
+--!strict
+
+local congelar = require(script.Parent.Parent.Utils.DeepFreeze)
+
+return congelar({
+	DistanciaCurta = 20,
+	DuracaoCurta = 0.5,
+	DistanciaFrontal = 60,
+	-- Avanco de 14 quadros + ataque de 10 quadros: frontal completo em 1 segundo.
+	DuracaoFrontal = 14 / 24,
+	DuracaoAtaque = 10 / 24,
+	TempoAcerto = 5 / 24,
+	IntensidadeImpulsoFrontal = 0.03,
+	IntervaloRecarga = 0.85,
+	IntervaloDirecao = 0.05,
+	VelocidadeAngular = math.rad(1080),
+	MargemColisao = 0.65,
+	Animacoes = {
+		Direita = "rbxassetid://89457868117101",
+		Esquerda = "rbxassetid://121058621454727",
+		Tras = "rbxassetid://99189497234614",
+		Frente = "rbxassetid://118146024446328",
+	},
+})
+

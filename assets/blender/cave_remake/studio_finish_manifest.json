@@ -1,0 +1,3078 @@
+{
+  "version": 1,
+  "studioMode": "Edit",
+  "worldPivot": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+  ],
+  "template": "ServerStorage.Content.Props.Cave.CaveRemakeGeometry",
+  "playTested": false,
+  "parts": [
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6274510025978088,
+        0.5215686559677124,
+        0.3019607961177826
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Altar_Inlay_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -1.399999976158142,
+        0.009999999776482582,
+        -264.29998779296875,
+        0.9510565400123596,
+        0,
+        -0.30901700258255005,
+        0,
+        1,
+        0,
+        0.30901700258255005,
+        0,
+        0.9510565400123596
+      ],
+      "shape": "Block",
+      "size": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.6499999761581421
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6274510025978088,
+        0.5215686559677124,
+        0.3019607961177826
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Altar_Inlay_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -0.699999988079071,
+        0.009999999776482582,
+        -264.29998779296875,
+        0.9876883625984192,
+        0,
+        -0.15643447637557983,
+        0,
+        1,
+        0,
+        0.15643447637557983,
+        0,
+        0.9876883625984192
+      ],
+      "shape": "Block",
+      "size": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.6499999761581421
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6274510025978088,
+        0.5215686559677124,
+        0.3019607961177826
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Altar_Inlay_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        0,
+        0.009999999776482582,
+        -264.29998779296875,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.6499999761581421
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6274510025978088,
+        0.5215686559677124,
+        0.3019607961177826
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Altar_Inlay_4",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        0.699999988079071,
+        0.009999999776482582,
+        -264.29998779296875,
+        0.9876883625984192,
+        0,
+        0.15643447637557983,
+        0,
+        1,
+        0,
+        -0.15643447637557983,
+        0,
+        0.9876883625984192
+      ],
+      "shape": "Block",
+      "size": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.6499999761581421
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6274510025978088,
+        0.5215686559677124,
+        0.3019607961177826
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Altar_Inlay_5",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        1.399999976158142,
+        0.009999999776482582,
+        -264.29998779296875,
+        0.9510565400123596,
+        0,
+        0.30901700258255005,
+        0,
+        1,
+        0,
+        -0.30901700258255005,
+        0,
+        0.9510565400123596
+      ],
+      "shape": "Block",
+      "size": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.6499999761581421
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://124018583588188",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.95686274766922,
+        0.6000000238418579,
+        0.25882354378700256
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Amber_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        -0.013700000010430813,
+        1.9870500564575195,
+        -268.0364074707031,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "Neon",
+      "size": [
+        2.5248000621795654,
+        1.6267000436782837,
+        0.6025999784469604
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Back",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        0,
+        8,
+        -280,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        36,
+        20,
+        1
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -29.26029396057129,
+        8,
+        -247.5,
+        0.9875791072845459,
+        0,
+        -0.1571226567029953,
+        0,
+        1,
+        0,
+        0.1571226567029953,
+        0,
+        0.9875791072845459
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.062885761260986
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        29.26029396057129,
+        8,
+        -247.5,
+        0.9875791072845459,
+        0,
+        0.1571226567029953,
+        0,
+        1,
+        0,
+        -0.1571226567029953,
+        0,
+        0.9875791072845459
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.062885761260986
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -28.247814178466797,
+        8,
+        -252.5,
+        0.9710736274719238,
+        0,
+        -0.23878030478954315,
+        0,
+        1,
+        0,
+        0.23878030478954315,
+        0,
+        0.9710736274719238
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.148940086364746
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -20.6673526763916,
+        8,
+        -272.5,
+        0.9026092290878296,
+        0,
+        -0.43046095967292786,
+        0,
+        1,
+        0,
+        0.43046095967292786,
+        0,
+        0.9026092290878296
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.539495944976807
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -29.824249267578125,
+        8,
+        -242.5,
+        0.9977973103523254,
+        0,
+        -0.06633686274290085,
+        0,
+        1,
+        0,
+        0.06633686274290085,
+        0,
+        0.9977973103523254
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.011037826538086
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        29.824249267578125,
+        8,
+        -242.5,
+        0.9977973103523254,
+        0,
+        0.06633686274290085,
+        0,
+        1,
+        0,
+        -0.06633686274290085,
+        0,
+        0.9977973103523254
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.011037826538086
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        29.919052124023438,
+        8,
+        -237.5,
+        0.9995923042297363,
+        0,
+        -0.028551284223794937,
+        0,
+        1.0000001192092896,
+        0,
+        0.02855128049850464,
+        0,
+        0.9995924234390259
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.002038955688477
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        28.247814178466797,
+        8,
+        -252.5,
+        0.9710736274719238,
+        0,
+        0.23878030478954315,
+        0,
+        1,
+        0,
+        -0.23878030478954315,
+        0,
+        0.9710736274719238
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.148940086364746
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -26.8238525390625,
+        8,
+        -257.5,
+        0.9513991475105286,
+        0,
+        -0.3079605996608734,
+        0,
+        1.0000001192092896,
+        0,
+        0.3079605996608734,
+        0,
+        0.9513991475105286
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.255417346954346
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -22.96299934387207,
+        8,
+        -267.5,
+        0.9148586988449097,
+        0,
+        -0.40377411246299744,
+        0,
+        1,
+        0,
+        0.40377411246299744,
+        0,
+        0.9148586988449097
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.465324878692627
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        25.04050064086914,
+        8,
+        -262.5,
+        0.9317651391029358,
+        0,
+        0.3630615472793579,
+        0,
+        1,
+        0,
+        -0.3630615472793579,
+        0,
+        0.9317651391029358
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.3661580085754395
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -18.23754119873047,
+        8,
+        -277.5,
+        0.8962065577507019,
+        0,
+        -0.44363701343536377,
+        0,
+        1,
+        0,
+        0.44363701343536377,
+        0,
+        0.8962065577507019
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.579071521759033
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        18.23754119873047,
+        8,
+        -277.5,
+        0.8962065577507019,
+        0,
+        0.44363701343536377,
+        0,
+        1,
+        0,
+        -0.44363701343536377,
+        0,
+        0.8962065577507019
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.579071521759033
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        26.8238525390625,
+        8,
+        -257.5,
+        0.9513991475105286,
+        0,
+        0.3079605996608734,
+        0,
+        1.0000001192092896,
+        0,
+        -0.3079605996608734,
+        0,
+        0.9513991475105286
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.255417346954346
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        20.6673526763916,
+        8,
+        -272.5,
+        0.9026092290878296,
+        0,
+        0.43046095967292786,
+        0,
+        1,
+        0,
+        -0.43046095967292786,
+        0,
+        0.9026092290878296
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.539495944976807
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -29.919052124023438,
+        8,
+        -237.5,
+        0.9995923042297363,
+        0,
+        0.028551284223794937,
+        0,
+        1.0000001192092896,
+        0,
+        -0.02855128049850464,
+        0,
+        0.9995924234390259
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.002038955688477
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        22.96299934387207,
+        8,
+        -267.5,
+        0.9148586988449097,
+        0,
+        0.40377411246299744,
+        0,
+        1,
+        0,
+        -0.40377411246299744,
+        0,
+        0.9148586988449097
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.465324878692627
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        29.54123306274414,
+        8,
+        -232.5,
+        0.992572546005249,
+        0,
+        -0.12165433913469315,
+        0,
+        0.9999999403953552,
+        0,
+        0.12165435403585434,
+        0,
+        0.9925724267959595
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.037415504455566
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -25.04050064086914,
+        8,
+        -262.5,
+        0.9317651391029358,
+        0,
+        -0.3630615472793579,
+        0,
+        1,
+        0,
+        0.3630615472793579,
+        0,
+        0.9317651391029358
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.3661580085754395
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        28.704612731933594,
+        8,
+        -227.5,
+        0.9782416224479675,
+        0,
+        -0.20746885240077972,
+        0,
+        1,
+        0,
+        0.20746885240077972,
+        0,
+        0.9782416224479675
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.111211776733398
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        21.60655975341797,
+        8,
+        -207.5,
+        0.9068588018417358,
+        0,
+        -0.42143481969833374,
+        0,
+        1.0000001192092896,
+        0,
+        0.4214348793029785,
+        0,
+        0.9068586826324463
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.513538837432861
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -23.824644088745117,
+        8,
+        -212.5,
+        0.92115318775177,
+        0,
+        0.3892003893852234,
+        0,
+        1,
+        0,
+        -0.38920044898986816,
+        0,
+        0.9211530685424805
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.427979469299316
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -29.54123306274414,
+        8,
+        -232.5,
+        0.992572546005249,
+        0,
+        0.12165433913469315,
+        0,
+        0.9999999403953552,
+        0,
+        -0.12165435403585434,
+        0,
+        0.9925724267959595
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.037415504455566
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -21.60655975341797,
+        8,
+        -207.5,
+        0.9068588018417358,
+        0,
+        0.42143481969833374,
+        0,
+        1.0000001192092896,
+        0,
+        -0.4214348793029785,
+        0,
+        0.9068586826324463
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.513538837432861
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        19.21994972229004,
+        8,
+        -202.5,
+        0.898017406463623,
+        0,
+        -0.4399600923061371,
+        0,
+        1.0000001192092896,
+        0,
+        0.43996015191078186,
+        0,
+        0.8980172872543335
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.567821502685547
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        23.824644088745117,
+        8,
+        -212.5,
+        0.92115318775177,
+        0,
+        -0.3892003893852234,
+        0,
+        1,
+        0,
+        0.38920044898986816,
+        0,
+        0.9211530685424805
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.427979469299316
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        25.793060302734375,
+        8,
+        -217.5,
+        0.9394259452819824,
+        0,
+        -0.34275224804878235,
+        0,
+        1.0000001192092896,
+        0,
+        0.34275227785110474,
+        0,
+        0.9394258260726929
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.322399139404297
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -28.704612731933594,
+        8,
+        -227.5,
+        0.9782416224479675,
+        0,
+        0.20746885240077972,
+        0,
+        1,
+        0,
+        -0.20746885240077972,
+        0,
+        0.9782416224479675
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.111211776733398
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -25.793060302734375,
+        8,
+        -217.5,
+        0.9394259452819824,
+        0,
+        0.34275224804878235,
+        0,
+        1.0000001192092896,
+        0,
+        -0.34275227785110474,
+        0,
+        0.9394258260726929
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.322399139404297
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        27.43979835510254,
+        8,
+        -222.5,
+        0.9594370126724243,
+        0,
+        -0.28192320466041565,
+        0,
+        1,
+        0,
+        0.28192320466041565,
+        0,
+        0.9594370126724243
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.211389541625977
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -27.43979835510254,
+        8,
+        -222.5,
+        0.9594370126724243,
+        0,
+        0.28192320466041565,
+        0,
+        1,
+        0,
+        -0.28192320466041565,
+        0,
+        0.9594370126724243
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.211389541625977
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Collider_Chamber",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -19.21994972229004,
+        8,
+        -202.5,
+        0.898017406463623,
+        0,
+        0.4399600923061371,
+        0,
+        1.0000001192092896,
+        0,
+        -0.43996015191078186,
+        0,
+        0.8980172872543335
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        20,
+        6.567821502685547
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://134671152170338",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.6313725709915161,
+        0.6705882549285889
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0.07999999821186066,
+      "name": "Crystal_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        2.337549924850464,
+        1.8593000173568726,
+        -162.12254333496094,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "Glass",
+      "size": [
+        49.714900970458984,
+        3.6619999408721924,
+        206.381103515625
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://109603372494461",
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.27843138575553894,
+        0.2980392277240753,
+        0.3176470696926117
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Floor_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        -1.059999942779541,
+        -239.5,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        66,
+        1.8799999952316284,
+        83
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Bracket_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -14.25,
+        5.650000095367432,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        2.700000047683716,
+        0.18000000715255737,
+        0.18000000715255737
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Bracket_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        14.25,
+        5.650000095367432,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        2.700000047683716,
+        0.18000000715255737,
+        0.18000000715255737
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Bracket_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -14.25,
+        5.650000095367432,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        2.700000047683716,
+        0.18000000715255737,
+        0.18000000715255737
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        4.400000095367432,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5.599999904632568,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        13,
+        4.400000095367432,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        13,
+        5.599999904632568,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5.599999904632568,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Cap_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        4.400000095367432,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.8500000238418579,
+        0.18000000715255737,
+        0.8500000238418579
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.9333333373069763,
+        0.6509804129600525,
+        0.30588236451148987
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Core_1",
+      "material": "Neon",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.3799999952316284,
+        0.8999999761581421,
+        0.3799999952316284
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.9333333373069763,
+        0.6509804129600525,
+        0.30588236451148987
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Core_2",
+      "material": "Neon",
+      "anchored": true,
+      "cframe": [
+        13,
+        5,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.3799999952316284,
+        0.8999999761581421,
+        0.3799999952316284
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.9333333373069763,
+        0.6509804129600525,
+        0.30588236451148987
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Core_3",
+      "material": "Neon",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.3799999952316284,
+        0.8999999761581421,
+        0.3799999952316284
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13.289999961853027,
+        5,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_1",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -12.710000038146973,
+        5,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        12.710000038146973,
+        5,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_2",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        13.289999961853027,
+        5,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -12.710000038146973,
+        5,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.21568627655506134,
+        0.20000000298023224,
+        0.1764705926179886
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Lantern_Frame_3",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -13.289999961853027,
+        5,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        0.07999999821186066,
+        1.100000023841858,
+        0.07999999821186066
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            1,
+            0.7254902124404907,
+            0.42352941632270813
+          ],
+          "brightness": 1.600000023841858,
+          "range": 23
+        }
+      ],
+      "canQuery": true,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Light_Amber_1",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5,
+        -75,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            1,
+            0.7254902124404907,
+            0.42352941632270813
+          ],
+          "brightness": 1.600000023841858,
+          "range": 23
+        }
+      ],
+      "canQuery": true,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Light_Amber_2",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        13,
+        5,
+        -115,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            1,
+            0.7254902124404907,
+            0.42352941632270813
+          ],
+          "brightness": 1.600000023841858,
+          "range": 23
+        }
+      ],
+      "canQuery": true,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Light_Amber_3",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -13,
+        5,
+        -155,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            1,
+            0.7254902124404907,
+            0.42352941632270813
+          ],
+          "brightness": 1.600000023841858,
+          "range": 23
+        }
+      ],
+      "canQuery": true,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": true,
+      "transparency": 1,
+      "name": "Light_Amber_4",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        0,
+        5,
+        -265,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_1",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -10,
+        8,
+        -57,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_2",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        10,
+        8,
+        -98,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_3",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -10,
+        8,
+        -140,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_4",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        10,
+        8,
+        -180,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_5",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -20,
+        8,
+        -215,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_6",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        22,
+        8,
+        -240,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [
+        {
+          "enabled": true,
+          "shadows": false,
+          "name": "PointLight",
+          "color": [
+            0.4627451002597809,
+            0.7176470756530762,
+            0.7803921699523926
+          ],
+          "brightness": 1.350000023841858,
+          "range": 32
+        }
+      ],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.6392157077789307,
+        0.6352941393852234,
+        0.6470588445663452
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 1,
+      "name": "Light_Guide_7",
+      "material": "Plastic",
+      "anchored": true,
+      "cframe": [
+        -10,
+        8,
+        -264,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "shape": "Block",
+      "size": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://80056429328168",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.24705882370471954,
+        0.2862745225429535,
+        0.33725491166114807
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Rock_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0.3767000138759613,
+        5.558050155639648,
+        -160.13580322265625,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        65.33439636230469,
+        14.5177001953125,
+        227.61680603027344
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://76350873983863",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.41960784792900085,
+        0.4000000059604645,
+        0.3450980484485626
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Ruin_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0.0001500000071246177,
+        4.2393999099731445,
+        -262.4458923339844,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        17.587299346923828,
+        9.256799697875977,
+        15.464599609375
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.3607843220233917,
+        0.3450980484485626,
+        0.2980392277240753
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Ruin_PillarCore",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        7,
+        2.700000047683716,
+        -260,
+        0.9800665974617004,
+        0,
+        0.19866932928562164,
+        0,
+        1,
+        0,
+        -0.19866932928562164,
+        0,
+        0.9800665974617004
+      ],
+      "shape": "Block",
+      "size": [
+        1.649999976158142,
+        5.400000095367432,
+        1.649999976158142
+      ]
+    },
+    {
+      "lights": [],
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.3607843220233917,
+        0.3450980484485626,
+        0.2980392277240753
+      ],
+      "class": "Part",
+      "canTouch": false,
+      "transparency": 0,
+      "name": "Ruin_PillarCore",
+      "material": "SmoothPlastic",
+      "anchored": true,
+      "cframe": [
+        -7,
+        3.799999952316284,
+        -260,
+        0.9800665974617004,
+        0,
+        0.19866932928562164,
+        0,
+        1,
+        0,
+        -0.19866932928562164,
+        0,
+        0.9800665974617004
+      ],
+      "shape": "Block",
+      "size": [
+        1.649999976158142,
+        7.599999904632568,
+        1.649999976158142
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://127560614741983",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.23137255012989044,
+        0.27843138575553894
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Shell_0",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        9.565099716186523,
+        -74,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        33.99800109863281,
+        19.130199432373047,
+        58
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://134276148117674",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.23137255012989044,
+        0.27843138575553894
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Shell_1",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        9.614100456237793,
+        -130.5,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        33.986000061035156,
+        19.228200912475586,
+        55
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://85263448908447",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.23137255012989044,
+        0.27843138575553894
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Shell_2",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        9.614100456237793,
+        -189,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        53.410400390625,
+        19.228200912475586,
+        62
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://133334699143492",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.23137255012989044,
+        0.27843138575553894
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Shell_3",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        9.453300476074219,
+        -250,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        59.98099899291992,
+        18.906600952148438,
+        60
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://103395045199056",
+      "canQuery": false,
+      "canCollide": false,
+      "color": [
+        0.1882352977991104,
+        0.23137255012989044,
+        0.27843138575553894
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Shell_End",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0,
+        8.698650360107422,
+        -280,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        34,
+        17.397300720214844,
+        0.0010000000474974513
+      ]
+    },
+    {
+      "lights": [],
+      "meshId": "rbxassetid://121783486239818",
+      "canQuery": true,
+      "canCollide": true,
+      "color": [
+        0.24705882370471954,
+        0.2862745225429535,
+        0.33725491166114807
+      ],
+      "class": "MeshPart",
+      "canTouch": false,
+      "textureId": "",
+      "anchored": true,
+      "transparency": 0,
+      "name": "Spire_Main",
+      "collisionFidelity": "Default",
+      "doubleSided": true,
+      "cframe": [
+        0.9747999906539917,
+        6.625850200653076,
+        -226.7434539794922,
+        -1,
+        0,
+        -8.742277657347586e-8,
+        0,
+        1,
+        0,
+        8.742277657347586e-8,
+        0,
+        -1
+      ],
+      "material": "SmoothPlastic",
+      "size": [
+        11.953800201416016,
+        18.71809959411621,
+        12.283100128173828
+      ]
+    }
+  ]
+}

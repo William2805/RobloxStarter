@@ -1,0 +1,13 @@
+{
+  "files.associations": {
+    "*.luau": "luau"
+  },
+  "luau-lsp.platform.type": "roblox",
+  "luau-lsp.studioPlugin.enabled": true,
+  "[luau]": {
+    "editor.defaultFormatter": "JohnnyMorganz.stylua",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4
+  }
+}
