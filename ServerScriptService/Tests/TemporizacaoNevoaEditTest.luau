@@ -56,7 +56,8 @@ return function()
     gestor:Atualizar()
     assert(gestor.Fase == "Disponivel")
     assert(gestor:IniciarInteracao(jogador, false))
-    agora = 5.54
+    -- 1,16 s: abaixo de DuracaoInteracao - AntecipacaoConclusaoInteracao (1,25 s).
+    agora = 5.2
     gestor:FinalizarInteracao(jogador)
     assert(
         not gestor:ConcluirInteracao(jogador, false),

@@ -190,4 +190,73 @@ return function()
             and Configuracao.DuracaoRagdollExpulsao == 3
             and Configuracao.PrazoRecompensa == 30
     )
+    -- Ping alto: End/Triggered chegam comprimidos; a entrada ainda exige 2 s no relogio do servidor.
+    local relogioPendente = 0
+    local depsPendente: any = {
+        Agora = function()
+            return relogioPendente
+        end,
+        ValidarInteracao = function()
+            return true
+        end,
+        PodeEntrar = function()
+            return true
+        end,
+        Vincular = function() end,
+        Desvincular = function() end,
+        Preparar = function()
+            return {}
+        end,
+        Transferir = function()
+            return true
+        end,
+        MoverBau = function()
+            return true, false
+        end,
+        Retornar = function()
+            return true
+        end,
+        Expulsar = function() end,
+        Limpar = function() end,
+        AtualizarEstado = function() end,
+        InformarFalha = function() end,
+    }
+    local pendente: any = Gestor.novo(depsPendente)
+    local jogadorPendente: any = { Character = {} }
+    relogioPendente = 10
+    assert(pendente:IniciarInteracao(jogadorPendente, false))
+    relogioPendente = 11.3
+    pendente:FinalizarInteracao(jogadorPendente)
+    assert(
+        pendente:ConcluirInteracao(jogadorPendente, false),
+        "Triggered em t+1,3 (jitter 0,7 s) e aceito como pendente"
+    )
+    assert(pendente.Fase == "Disponivel", "Conclusao pendente nao entra antes dos 2 s do servidor")
+    relogioPendente = 11.9
+    pendente:Atualizar()
+    assert(pendente.Fase == "Disponivel", "Atualizar em t+1,9 nao entra")
+    relogioPendente = 12
+    pendente:Atualizar()
+    assert(pendente.Fase == "Combate", "Atualizar em t+2,0 completa a entrada")
+    local rejeitado: any = Gestor.novo(depsPendente)
+    local jogadorRejeitado: any = { Character = {} }
+    relogioPendente = 20
+    assert(rejeitado:IniciarInteracao(jogadorRejeitado, false))
+    relogioPendente = 21.2
+    assert(
+        not rejeitado:ConcluirInteracao(jogadorRejeitado, false),
+        "Triggered em t+1,2 (abaixo de 2 - 0,75 s) nao e aceito"
+    )
+    relogioPendente = 22
+    rejeitado:Atualizar()
+    assert(rejeitado.Fase == "Disponivel", "Interacao rejeitada nao e reativada pelo Atualizar")
+    local limite: any = Gestor.novo(depsPendente)
+    local jogadorLimite: any = { Character = {} }
+    relogioPendente = 30
+    assert(limite:IniciarInteracao(jogadorLimite, false))
+    relogioPendente = 31.25
+    assert(
+        limite:ConcluirInteracao(jogadorLimite, false),
+        "Limite exato de 2 - 0,75 s (1,25 s) e aceito como pendente"
+    )
 end

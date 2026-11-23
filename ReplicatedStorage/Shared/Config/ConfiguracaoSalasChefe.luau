@@ -3,9 +3,11 @@
 return table.freeze({
     IdEntradaElementalFixa = "Encounter_01",
     DuracaoInteracao = 2,
-    -- Eventos do prompt podem chegar comprimidos pela rede. Nunca reduz os 2 s no servidor.
-    AntecipacaoConclusaoInteracao = 0.25,
-    JanelaConclusaoInteracao = 0.5,
+    -- Eventos do prompt podem chegar comprimidos pela rede (jitter alto com ping alto).
+    -- Só tolera a ordem/atraso dos eventos: a entrada continua exigindo os 2 s no relógio do servidor.
+    AntecipacaoConclusaoInteracao = 0.75,
+    -- Deve ser > AntecipacaoConclusaoInteracao para a conclusão pendente não expirar antes dos 2 s.
+    JanelaConclusaoInteracao = 1.25,
     AlcanceInteracao = 10,
     PrazoRecompensa = 30,
     DistanciaCaverna = 1024,

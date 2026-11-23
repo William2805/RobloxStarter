@@ -12,7 +12,7 @@ Os 7 RemoteEvents são criados em `ServerScriptService/Bootstrap.server.luau` de
 | `RequestTreasureInteraction` | Cliente → servidor | `ServicoCargas` | 0,15 s |
 | `RequestUpgrade` | Cliente → servidor | `Bootstrap` | 0,5 s |
 | `Notify` | Servidor → cliente | — | — |
-| `EstadoSalaChefe` | Ambos | `DungeonService` | `SolicitarSalas` 1 s; `SalaPronta`, `Pronto`, `FalhaCarregamento` 0,5 s cada |
+| `EstadoSalaChefe` | Ambos | `DungeonService` | `SolicitarSalas` 1 s; `SalaPronta`, `Pronto`, `FalhaCarregamento` 0,5 s cada, por sala |
 | `EstadoInventario` | Ambos | `ServicoInventarioEspadas` e `ServicoApresentacaoInventario` | 0,2 s (`FecharInventario` nunca é descartado) |
 
 ## RequestAttack
@@ -66,8 +66,8 @@ Servidor → cliente (exemplos): `AtaqueRejeitado(solicitacao)`, `DashResposta(j
   - `Cancelar`, `Concluir`, `Retornar`, `Limpar` (cada um com `identificador`)
 - Cliente → servidor:
   - `"SolicitarSalas"`: intervalo de 1 s. Responde ao próprio jogador com `Antecipar` para cada arena preparada.
-  - `"SalaPronta"` com `identificador` (string) e `versao`: intervalo 0,5 s; aceito só se a sala existe e a versao coincide com a arena preparada.
-  - `"Pronto"` e `"FalhaCarregamento"` com `identificador`: intervalo 0,5 s cada; aceitos só se a transferência do jogador tem o mesmo identificador e o personagem atual.
+  - `"SalaPronta"` com `identificador` (string) e `versao`: intervalo 0,5 s por sala (chave `"SalaPronta:" .. identificador`); aceito só se a sala existe e a versao coincide com a arena preparada. Só salas existentes geram chave de cooldown.
+  - `"Pronto"` e `"FalhaCarregamento"` com `identificador`: intervalo 0,5 s cada, por sala (chaves `"Pronto:" .. identificador` e `"FalhaCarregamento:" .. identificador`); aceitos só se a transferência do jogador tem o mesmo identificador e o personagem atual. Confirmações de outras salas carregadas em sequência não são descartadas.
 - Ações desconhecidas não têm efeito.
 
 ## EstadoInventario

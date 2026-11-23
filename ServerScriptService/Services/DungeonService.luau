@@ -21,7 +21,8 @@ local Servico = {}
 local ultimasSolicitacoesSalas: { [Player]: number } = {}
 local ultimosEstadosSala: { [Player]: { [string]: number } } = {}
 
--- Cooldown por jogador e por ação de EstadoSalaChefe; false descarta o pedido.
+-- Cooldown por jogador, ação e sala de EstadoSalaChefe; false descarta o pedido.
+-- A chave inclui a sala: várias salas terminam de carregar juntas e cada uma precisa da sua confirmação.
 local function liberarCooldownSala(jogador: Player, chave: string, intervalo: number): boolean
     local registros = ultimosEstadosSala[jogador]
     if not registros then
@@ -617,10 +618,18 @@ function Servico:Inicializar(
                 end
                 return
             elseif acao == "SalaPronta" and typeof(identificador) == "string" then
-                if not liberarCooldownSala(jogador, "SalaPronta", LimitesRemotes.SalaPronta) then
+                local registro = registros[identificador]
+                -- Só salas existentes geram chave de cooldown, para o cliente não inflar a tabela.
+                if
+                    not registro
+                    or not liberarCooldownSala(
+                        jogador,
+                        "SalaPronta:" .. identificador,
+                        LimitesRemotes.SalaPronta
+                    )
+                then
                     return
                 end
-                local registro = registros[identificador]
                 if
                     registro
                     and registro.ArenaPreparada
@@ -639,14 +648,14 @@ function Servico:Inicializar(
             then
                 if
                     acao == "Pronto"
-                    and liberarCooldownSala(jogador, "Pronto", LimitesRemotes.Pronto)
+                    and liberarCooldownSala(jogador, "Pronto:" .. identificador, LimitesRemotes.Pronto)
                 then
                     transferencia.Pronto = true
                 elseif
                     acao == "FalhaCarregamento"
                     and liberarCooldownSala(
                         jogador,
-                        "FalhaCarregamento",
+                        "FalhaCarregamento:" .. identificador,
                         LimitesRemotes.FalhaCarregamento
                     )
                 then
