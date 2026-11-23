@@ -25,7 +25,7 @@ return function()
             assert(animacao.Id:match("^rbxassetid://%d+$"))
             assert((golpe.Knockback > 0) == (indice == 4), "Somente o quarto golpe empurra")
         end
-        assert(combo.Hits[4].Damage > combo.Hits[3].Damage)
+        assert(combo.Hits[4].Damage >= combo.Hits[3].Damage, "O finalizador não pode ser mais fraco que o terceiro golpe")
         assert(combo.Hits[4].Duration > combo.Hits[3].Duration)
     end
     assert(

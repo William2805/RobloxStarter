@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local TreasureEconomy = require(ReplicatedStorage.Shared.Loot.TreasureEconomy)
+local Cooldown = require(ReplicatedStorage.Shared.Utils.Cooldown)
+local LimitesRemotes = require(ReplicatedStorage.Shared.Config.LimitesRemotes)
 
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -47,6 +49,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local Visualizador = require(script.Parent.VisualizadorTesouros)
 local Pedestais = require(script.Parent.ServicoPedestais)
 local Notify: RemoteEvent
+local ultimasInteracoes: { [Player]: number } = {}
 local carriedBy: { [Player]: EstadoCarga } = {}
 local states: { [string]: EstadoCarga } = {}
 local droppedFolder: Folder
@@ -215,7 +218,22 @@ function ServicoCargas:Inicializar(
     table.insert(
         conexoes,
         interacao.OnServerEvent:Connect(function(jogador, acao, alvo)
-            if acao == "Pickup" and type(alvo) == "string" then
+            if typeof(acao) ~= "string" then
+                return
+            end
+            local agora = relogio.Monotono()
+            if
+                not Cooldown.estaDisponivel(
+                    ultimasInteracoes[jogador],
+                    agora,
+                    LimitesRemotes.RequestTreasureInteraction
+                )
+            then
+                return
+            end
+            ultimasInteracoes[jogador] = agora
+            -- A distância é validada no servidor em TentarColetar e InteragirComPedestal.
+            if acao == "Pickup" and typeof(alvo) == "string" and #alvo <= 64 then
                 self:TentarColetar(jogador, alvo)
             elseif acao == "Pedestal" and typeof(alvo) == "Instance" and alvo:IsA("BasePart") then
                 Pedestais:InteragirComPedestal(jogador, alvo)
@@ -562,6 +580,7 @@ end
 function ServicoCargas:LiberarJogador(jogador: Player)
     self:Soltar(jogador)
     reservasJogadores[jogador] = nil
+    ultimasInteracoes[jogador] = nil
 end
 
 function ServicoCargas:Parar()

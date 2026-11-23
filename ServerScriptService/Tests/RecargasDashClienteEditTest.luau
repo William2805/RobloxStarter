@@ -44,9 +44,14 @@ return function()
                 return nil
             end,
         }
+        local interfaceJogador = Instance.new("Folder")
+        local scriptsJogador = { WaitForChild = function() return nil end }
         local jogador: any = {
             Character = personagem,
             CharacterRemoving = sinal,
+            WaitForChild = function(_jogador: any, nome: string)
+                return if nome == "PlayerGui" then interfaceJogador else scriptsJogador
+            end,
             GetAttribute = function(_jogador: any, nome: string)
                 return if nome == "CombatAction" then "Idle" else false
             end,

@@ -10,6 +10,15 @@ local iluminacao = require(armazenamento.Shared.Ambiente.IluminacaoExterior)
 
 local ControladorCicloAmbiente = {}
 local iniciado = false
+local conexoes: { RBXScriptConnection } = {}
+
+function ControladorCicloAmbiente.Parar()
+    for _, conexao in conexoes do
+        conexao:Disconnect()
+    end
+    table.clear(conexoes)
+    iniciado = false
+end
 
 function ControladorCicloAmbiente.Iniciar()
     if iniciado then
@@ -26,10 +35,16 @@ function ControladorCicloAmbiente.Iniciar()
     for _, objeto in etiquetas:GetTagged("LuzCristalExterior") do
         registrarLuz(objeto)
     end
-    etiquetas:GetInstanceAddedSignal("LuzCristalExterior"):Connect(registrarLuz)
-    etiquetas:GetInstanceRemovedSignal("LuzCristalExterior"):Connect(function(objeto)
-        luzes[objeto :: PointLight] = nil
-    end)
+    table.insert(
+        conexoes,
+        etiquetas:GetInstanceAddedSignal("LuzCristalExterior"):Connect(registrarLuz)
+    )
+    table.insert(
+        conexoes,
+        etiquetas:GetInstanceRemovedSignal("LuzCristalExterior"):Connect(function(objeto)
+            luzes[objeto :: PointLight] = nil
+        end)
+    )
     task.spawn(function()
         local imagens = {}
         for _, ceu in { configuracao.CeuDiurno, configuracao.CeuNoturno } do
@@ -46,7 +61,7 @@ function ControladorCicloAmbiente.Iniciar()
     end)
     local acumulado = 0
     local intervaloLuzes = 0
-    execucao.Heartbeat:Connect(function(intervalo)
+    table.insert(conexoes, execucao.Heartbeat:Connect(function(intervalo)
         acumulado += intervalo
         intervaloLuzes += intervalo
         if acumulado < 1 / 30 then
@@ -71,7 +86,7 @@ function ControladorCicloAmbiente.Iniciar()
                     * intensidade
             end
         end
-    end)
+    end))
 end
 
 return ControladorCicloAmbiente

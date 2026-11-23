@@ -3,6 +3,8 @@
 local Servico = {}
 local Armazenamento = game:GetService("ReplicatedStorage")
 local Apresentacao = require(script.Parent.ServicoApresentacaoInventario)
+local Cooldown = require(Armazenamento.Shared.Utils.Cooldown)
+local LimitesRemotes = require(Armazenamento.Shared.Config.LimitesRemotes)
 local dados: any
 local inventario: any
 local combate: any
@@ -108,18 +110,35 @@ function Servico.Inicializar(
     end
     conexao = remoto.OnServerEvent:Connect(
         function(jogador: Player, acao: any, identificador: any, versao: any)
-            if Apresentacao.Processar(jogador, acao, identificador, versao) then
+            if typeof(acao) ~= "string" then
                 return
             end
             local agora = os.clock()
-            if agora - (ultimasSolicitacoes[jogador] or -math.huge) < 0.2 then
+            -- Fechar nunca é descartado: perder esse pedido deixaria o inventário preso aberto no servidor.
+            if
+                acao ~= "FecharInventario"
+                and not Cooldown.estaDisponivel(
+                    ultimasSolicitacoes[jogador],
+                    agora,
+                    LimitesRemotes.EstadoInventario
+                )
+            then
                 return
             end
-            ultimasSolicitacoes[jogador] = agora
+            if acao ~= "FecharInventario" then
+                ultimasSolicitacoes[jogador] = agora
+            end
+            if Apresentacao.Processar(jogador, acao, identificador, versao) then
+                return
+            end
             if acao == "Solicitar" then
                 Servico.Enviar(jogador)
             elseif acao == "Equipar" then
-                if not Apresentacao.SessaoValida(jogador, versao) then
+                if
+                    typeof(identificador) ~= "string"
+                    or #identificador > 64
+                    or not Apresentacao.SessaoValida(jogador, versao)
+                then
                     return
                 end
                 if not Servico.TentarEquipar(jogador, identificador) then

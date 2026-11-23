@@ -15,6 +15,8 @@ local CombatMath = require(ReplicatedStorage.Shared.Combat.CombatMath)
 local CombatRules = require(ReplicatedStorage.Shared.Combat.CombatRules)
 local RegrasCorrida = require(ReplicatedStorage.Shared.Combat.RegrasCorrida)
 local Cooldown = require(ReplicatedStorage.Shared.Utils.Cooldown)
+local ValidarSolicitacao = require(ReplicatedStorage.Shared.Utils.ValidarSolicitacao)
+local LimitesRemotes = require(ReplicatedStorage.Shared.Config.LimitesRemotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local AparenciaPersonagem = require(script.Parent.AparenciaPersonagem)
 local RegistroInventario = require(script.Parent.RegistroCombateInventario)
@@ -48,7 +50,40 @@ local ataquesAntecipados: { [Player]: any } = {}
 local recargasEvasivo: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 local capturasElemental: { [Model]: Model } = setmetatable({}, { __mode = "k" }) :: any
 local lastAbility: { [Player]: number } = {}
+local ultimosRemotos: { [Player]: { [string]: number } } = {}
 local RemotoCombate: RemoteEvent
+
+-- Aplica o intervalo mínimo por jogador definido em LimitesRemotes; retorna false se o pedido deve ser descartado.
+local function liberarCooldownRemoto(player: Player, chave: string, intervalo: number): boolean
+    local registros = ultimosRemotos[player]
+    if not registros then
+        registros = {}
+        ultimosRemotos[player] = registros
+    end
+    local agora = os.clock()
+    if not Cooldown.estaDisponivel(registros[chave], agora, intervalo) then
+        return false
+    end
+    registros[chave] = agora
+    return true
+end
+
+-- Estados liga/desliga: valor false nunca é descartado nem atualiza o timestamp (evita estado preso ligado).
+-- Valor que não seja boolean é descartado.
+local function liberarCooldownLigaDesliga(
+    player: Player,
+    chave: string,
+    intervalo: number,
+    valor: any
+): boolean
+    if typeof(valor) ~= "boolean" then
+        return false
+    end
+    if valor == false then
+        return true
+    end
+    return liberarCooldownRemoto(player, chave, intervalo)
+end
 local ServicoRagdoll = require(script.Parent.ServicoRagdoll)
 local ServicoImpulso = require(script.Parent.ServicoImpulso)
 local AnimadorEstadosCombate = require(script.Parent.AnimadorEstadosCombate)
@@ -450,19 +485,14 @@ function CombatService:Inicializar(
 
     RemotoCombate = abilityRemote
     attackRemote.OnServerEvent:Connect(function(player, direction, solicitacao)
-        if
-            typeof(solicitacao) ~= "number"
-            or solicitacao ~= solicitacao
-            or solicitacao % 1 ~= 0
-            or solicitacao < 1
-            or solicitacao >= 1e9
-        then
-            return
-        end
-        if solicitacao <= (ultimasSolicitacoes[player] or 0) then
+        if not ValidarSolicitacao.ehNova(solicitacao, ultimasSolicitacoes[player]) then
             return
         end
         ultimasSolicitacoes[player] = solicitacao
+        if not liberarCooldownRemoto(player, "RequestAttack", LimitesRemotes.RequestAttack) then
+            abilityRemote:FireClient(player, "AtaqueRejeitado", solicitacao)
+            return
+        end
         if ataquesAntecipados[player] or not direcaoValida(direction) then
             abilityRemote:FireClient(player, "AtaqueRejeitado", solicitacao)
             return
@@ -516,6 +546,9 @@ function CombatService:Inicializar(
     end)
     abilityRemote.OnServerEvent:Connect(
         function(player, abilityId, direction, modalidade, solicitacao, identificadorHabilidade)
+            if typeof(abilityId) ~= "string" then
+                return
+            end
             if abilityId == "HabilidadeEspada" then
                 HabilidadesEspadas.Solicitar(
                     player,
@@ -525,52 +558,86 @@ function CombatService:Inicializar(
                     identificadorHabilidade
                 )
             elseif abilityId == "Dodge" then
-                if
-                    typeof(solicitacao) ~= "number"
-                    or solicitacao ~= solicitacao
-                    or solicitacao % 1 ~= 0
-                    or solicitacao < 1
-                    or solicitacao >= 1e9
-                then
+                if not liberarCooldownRemoto(player, "Dodge", LimitesRemotes.Dodge) then
                     return
                 end
-                if solicitacao <= (ultimasSolicitacoesDash[player] or 0) then
+                if not ValidarSolicitacao.ehNova(solicitacao, ultimasSolicitacoesDash[player]) then
                     return
                 end
                 ultimasSolicitacoesDash[player] = solicitacao
                 local aceito = self:TentarEsquiva(player, direction, modalidade, solicitacao)
-                if
-                    typeof(solicitacao) == "number"
-                    and solicitacao == solicitacao
-                    and math.abs(solicitacao) < 1e9
-                then
-                    abilityRemote:FireClient(
-                        player,
-                        "DashResposta",
-                        player,
-                        modalidade,
-                        Workspace:GetServerTimeNow(),
-                        solicitacao,
-                        aceito,
-                        player.Character
-                    )
-                end
+                abilityRemote:FireClient(
+                    player,
+                    "DashResposta",
+                    player,
+                    modalidade,
+                    Workspace:GetServerTimeNow(),
+                    solicitacao,
+                    aceito,
+                    player.Character
+                )
             elseif abilityId == "AjustarDash" then
-                ServicoDash.AjustarDirecao(player, direction, modalidade)
+                if liberarCooldownRemoto(player, "AjustarDash", LimitesRemotes.AjustarDash) then
+                    ServicoDash.AjustarDirecao(player, direction, modalidade)
+                end
             elseif abilityId == "AjustarMiraAtaque" then
-                ServicoMiraAtaque.AjustarDirecao(player, direction, modalidade)
+                if
+                    liberarCooldownRemoto(
+                        player,
+                        "AjustarMiraAtaque",
+                        LimitesRemotes.AjustarMiraAtaque
+                    )
+                then
+                    ServicoMiraAtaque.AjustarDirecao(player, direction, modalidade)
+                end
             elseif abilityId == "DefinirCorrida" then
-                self:DefinirCorrida(player, direction)
+                if
+                    liberarCooldownLigaDesliga(
+                        player,
+                        "DefinirCorrida",
+                        LimitesRemotes.DefinirCorrida,
+                        direction
+                    )
+                then
+                    self:DefinirCorrida(player, direction)
+                end
             elseif abilityId == "DefinirAtaqueMantido" then
-                self:DefinirAtaqueMantido(player, direction)
+                if
+                    liberarCooldownLigaDesliga(
+                        player,
+                        "DefinirAtaqueMantido",
+                        LimitesRemotes.DefinirAtaqueMantido,
+                        direction
+                    )
+                then
+                    self:DefinirAtaqueMantido(player, direction)
+                end
             elseif abilityId == "DefinirEspaco" then
-                if typeof(direction) == "boolean" then
+                if
+                    typeof(direction) == "boolean"
+                    and liberarCooldownLigaDesliga(
+                        player,
+                        "DefinirEspaco",
+                        LimitesRemotes.DefinirEspaco,
+                        direction
+                    )
+                then
                     obterEstadoCombate(player).Espaco = direction
                     self:AtualizarMovimento(player)
                 end
             elseif abilityId == "DefinirBloqueio" then
-                self:DefinirBloqueio(player, direction)
+                if
+                    liberarCooldownLigaDesliga(
+                        player,
+                        "DefinirBloqueio",
+                        LimitesRemotes.DefinirBloqueio,
+                        direction
+                    )
+                then
+                    self:DefinirBloqueio(player, direction)
+                end
             end
+            -- abilityId desconhecido ou de tipo inesperado: descartado sem efeito.
         end
     )
 end
@@ -1469,6 +1536,7 @@ function CombatService:LiberarJogador(player: Player)
     end
     combatStates[player] = nil
     lastAbility[player] = nil
+    ultimosRemotos[player] = nil
 end
 
 -- Encerra os controladores de movimento e combate mantidos pelo serviço.

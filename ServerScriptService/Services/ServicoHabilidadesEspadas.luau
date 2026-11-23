@@ -14,6 +14,7 @@ local RegrasImpacto = require(Armazenamento.Shared.Combat.RegrasImpacto)
 local Hitboxes = require(script.Parent.ServicoHitboxes)
 local Cache = require(Armazenamento.Shared.Utils.CacheAnimacoes)
 local ImpulsoHorizontal = require(Armazenamento.Shared.Utils.ImpulsoHorizontal)
+local ValidarSolicitacao = require(Armazenamento.Shared.Utils.ValidarSolicitacao)
 local RegrasDash = require(Armazenamento.Shared.Combat.RegrasDash)
 local ConfiguracaoDash = require(Armazenamento.Shared.Config.ConfiguracaoDash)
 
@@ -543,15 +544,7 @@ function Servico.Solicitar(
     direcao: any,
     solicitacao: any
 )
-    if
-        typeof(solicitacao) ~= "number"
-        or solicitacao % 1 ~= 0
-        or solicitacao < 1
-        or solicitacao >= 1e9
-    then
-        return
-    end
-    if solicitacao <= (ultimasSolicitacoes[jogador] or 0) then
+    if not ValidarSolicitacao.ehNova(solicitacao, ultimasSolicitacoes[jogador]) then
         return
     end
     ultimasSolicitacoes[jogador] = solicitacao

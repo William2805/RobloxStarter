@@ -6,6 +6,15 @@ local execucao = game:GetService("RunService")
 
 local ControladorVentoExterior = {}
 local iniciado = false
+local conexoes: { RBXScriptConnection } = {}
+
+function ControladorVentoExterior.Parar()
+    for _, conexao in conexoes do
+        conexao:Disconnect()
+    end
+    table.clear(conexoes)
+    iniciado = false
+end
 
 function ControladorVentoExterior.Iniciar()
     if iniciado then
@@ -22,12 +31,15 @@ function ControladorVentoExterior.Iniciar()
     for _, objeto in etiquetas:GetTagged("VentoExterior") do
         registrar(objeto)
     end
-    etiquetas:GetInstanceAddedSignal("VentoExterior"):Connect(registrar)
-    etiquetas:GetInstanceRemovedSignal("VentoExterior"):Connect(function(objeto)
-        emissores[objeto :: ParticleEmitter] = nil
-    end)
+    table.insert(conexoes, etiquetas:GetInstanceAddedSignal("VentoExterior"):Connect(registrar))
+    table.insert(
+        conexoes,
+        etiquetas:GetInstanceRemovedSignal("VentoExterior"):Connect(function(objeto)
+            emissores[objeto :: ParticleEmitter] = nil
+        end)
+    )
     local acumulado = 0
-    execucao.Heartbeat:Connect(function(intervalo)
+    table.insert(conexoes, execucao.Heartbeat:Connect(function(intervalo)
         acumulado += intervalo
         if acumulado < 0.15 then
             return
@@ -57,7 +69,7 @@ function ControladorVentoExterior.Iniciar()
                 end
             end
         end
-    end)
+    end))
 end
 
 return ControladorVentoExterior

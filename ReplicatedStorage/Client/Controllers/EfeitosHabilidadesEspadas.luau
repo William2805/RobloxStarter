@@ -120,7 +120,35 @@ function Efeitos.Golpe(personagem: Model)
     end)
 end
 
-local ondas: { [number]: Model } = {}
+type DadosOnda = { Modelo: Model, Quadro: CFrame, Direcao: Vector3, Inicio: number }
+
+local ondas: { [number]: DadosOnda } = {}
+local conexaoOndas: RBXScriptConnection? = nil
+
+-- Um unico RenderStepped move todas as ondas; conecta com ondas ativas e desconecta ao esvaziar.
+local function iniciarLoopOndas()
+    if conexaoOndas then
+        return
+    end
+    conexaoOndas = Ciclo.RenderStepped:Connect(function()
+        local config = Catalogo.StarterSword.CorteVendaval
+        local agora = workspace:GetServerTimeNow()
+        for identificador, dadosOnda in ondas do
+            local onda = dadosOnda.Modelo
+            local distancia = (agora - dadosOnda.Inicio) * config.Velocidade
+            if not onda.Parent or distancia >= config.Alcance then
+                onda:Destroy()
+                ondas[identificador] = nil
+            else
+                onda:PivotTo(dadosOnda.Quadro + dadosOnda.Direcao * math.max(0, distancia))
+            end
+        end
+        if next(ondas) == nil and conexaoOndas then
+            conexaoOndas:Disconnect()
+            conexaoOndas = nil
+        end
+    end)
+end
 
 function Efeitos.Receber(dados: any)
     local personagem = dados.Personagem
@@ -132,9 +160,9 @@ function Efeitos.Receber(dados: any)
         return
     end
     if dados.Fase == "FimVendaval" then
-        local onda = ondas[identificador]
-        if onda then
-            onda:Destroy()
+        local dadosOnda = ondas[identificador]
+        if dadosOnda then
+            dadosOnda.Modelo:Destroy()
             ondas[identificador] = nil
         end
         return
@@ -146,21 +174,17 @@ function Efeitos.Receber(dados: any)
     if dados.Fase == "Vendaval" then
         local origem, direcao = dados.Dados.Origem, dados.Dados.Direcao
         local quadro = CFrame.lookAt(origem, origem + direcao)
-        local onda = criarVendaval(quadro)
-        ondas[identificador] = onda
-        local inicio = dados.Inicio
-        local conexao: RBXScriptConnection
-        conexao = Ciclo.RenderStepped:Connect(function()
-            local distancia = (workspace:GetServerTimeNow() - inicio)
-                * Catalogo.StarterSword.CorteVendaval.Velocidade
-            if not onda.Parent or distancia >= Catalogo.StarterSword.CorteVendaval.Alcance then
-                conexao:Disconnect()
-                onda:Destroy()
-                ondas[identificador] = nil
-                return
-            end
-            onda:PivotTo(quadro + direcao * math.max(0, distancia))
-        end)
+        local anterior = ondas[identificador]
+        if anterior then
+            anterior.Modelo:Destroy()
+        end
+        ondas[identificador] = {
+            Modelo = criarVendaval(quadro),
+            Quadro = quadro,
+            Direcao = direcao,
+            Inicio = dados.Inicio,
+        }
+        iniciarLoopOndas()
         return
     end
     if dados.Fase == "Corte" then
@@ -227,7 +251,7 @@ function Efeitos.Receber(dados: any)
     registros[personagem] = registro
 end
 
-Ciclo.RenderStepped:Connect(function()
+local conexaoRegistros: RBXScriptConnection? = Ciclo.RenderStepped:Connect(function()
     for personagem, registro in registros do
         if not personagem.Parent or not personagem:FindFirstChildOfClass("Tool") then
             limpar(personagem)
@@ -250,5 +274,21 @@ Ciclo.RenderStepped:Connect(function()
         end
     end
 end)
+
+-- Desliga todos os loops de frame e remove as ondas ativas.
+function Efeitos.Parar()
+    if conexaoRegistros then
+        conexaoRegistros:Disconnect()
+        conexaoRegistros = nil
+    end
+    if conexaoOndas then
+        conexaoOndas:Disconnect()
+        conexaoOndas = nil
+    end
+    for identificador, dadosOnda in ondas do
+        dadosOnda.Modelo:Destroy()
+        ondas[identificador] = nil
+    end
+end
 
 return Efeitos

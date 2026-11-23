@@ -14,8 +14,27 @@ local Salas = require(Armazenamento.Shared.Definitions.EncounterRoomDefinitions)
 local Gestor = require(script.Parent.GestorSalaChefe)
 local Porta = require(script.Parent.PortaNevoaChefe)
 local ConteudoVisual = require(script.Parent.ConteudoVisualEncontro)
+local Cooldown = require(Armazenamento.Shared.Utils.Cooldown)
+local LimitesRemotes = require(Armazenamento.Shared.Config.LimitesRemotes)
 
 local Servico = {}
+local ultimasSolicitacoesSalas: { [Player]: number } = {}
+local ultimosEstadosSala: { [Player]: { [string]: number } } = {}
+
+-- Cooldown por jogador e por ação de EstadoSalaChefe; false descarta o pedido.
+local function liberarCooldownSala(jogador: Player, chave: string, intervalo: number): boolean
+    local registros = ultimosEstadosSala[jogador]
+    if not registros then
+        registros = {}
+        ultimosEstadosSala[jogador] = registros
+    end
+    local agora = os.clock()
+    if not Cooldown.estaDisponivel(registros[chave], agora, intervalo) then
+        return false
+    end
+    registros[chave] = agora
+    return true
+end
 local registros: { [string]: any } = {}
 local ocupacoes: { [Player]: any } = {}
 local transferencias: { [Player]: any } = {}
@@ -578,12 +597,29 @@ function Servico:Inicializar(
     table.insert(
         conexoes,
         remoto.OnServerEvent:Connect(function(jogador, acao, identificador, versao)
+            if typeof(acao) ~= "string" then
+                return
+            end
             if acao == "SolicitarSalas" then
+                local agora = os.clock()
+                if
+                    not Cooldown.estaDisponivel(
+                        ultimasSolicitacoesSalas[jogador],
+                        agora,
+                        LimitesRemotes.SolicitarSalas
+                    )
+                then
+                    return
+                end
+                ultimasSolicitacoesSalas[jogador] = agora
                 for _, registro in registros do
                     anunciarArena(registro, jogador)
                 end
                 return
             elseif acao == "SalaPronta" and typeof(identificador) == "string" then
+                if not liberarCooldownSala(jogador, "SalaPronta", LimitesRemotes.SalaPronta) then
+                    return
+                end
                 local registro = registros[identificador]
                 if
                     registro
@@ -601,9 +637,19 @@ function Servico:Inicializar(
                 and transferencia.Identificador == identificador
                 and transferencia.Personagem == jogador.Character
             then
-                if acao == "Pronto" then
+                if
+                    acao == "Pronto"
+                    and liberarCooldownSala(jogador, "Pronto", LimitesRemotes.Pronto)
+                then
                     transferencia.Pronto = true
-                elseif acao == "FalhaCarregamento" then
+                elseif
+                    acao == "FalhaCarregamento"
+                    and liberarCooldownSala(
+                        jogador,
+                        "FalhaCarregamento",
+                        LimitesRemotes.FalhaCarregamento
+                    )
+                then
                     transferencia.Falhou = true
                 end
             end
@@ -638,6 +684,8 @@ function Servico:Inicializar(
 end
 
 function Servico:LiberarJogador(jogador: Player)
+    ultimasSolicitacoesSalas[jogador] = nil
+    ultimosEstadosSala[jogador] = nil
     local gestor = ocupacoes[jogador]
     if gestor then
         gestor:Encerrar("Desconexao")

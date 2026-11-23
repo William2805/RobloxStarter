@@ -65,6 +65,5 @@ return function()
         Definicoes.ObterPorId("CaveGuardian").MaxHealth == 1000
             and Definicoes.ObterPorId("CaveGuardian").Damage == 15
     )
-    assert(game.ServerStorage.BackupCombate20261021.Modelos:FindFirstChild("StoneBrute"))
-    assert(game.ServerStorage.BackupCombate20261021.Modelos:FindFirstChild("CaveGuardian"))
+    assert(privados:FindFirstChild("StoneBrute") and privados:FindFirstChild("CaveGuardian"))
 end

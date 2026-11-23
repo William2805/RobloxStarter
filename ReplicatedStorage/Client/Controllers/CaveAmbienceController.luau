@@ -6,6 +6,16 @@ local RunService = game:GetService("RunService")
 
 local Controller = {}
 local started = false
+local connections: { RBXScriptConnection } = {}
+
+-- Desconecta o acompanhamento local e permite iniciar novamente.
+function Controller.Parar()
+    for _, connection in connections do
+        connection:Disconnect()
+    end
+    table.clear(connections)
+    started = false
+end
 
 -- Inicia uma única vez o acompanhamento local das runas reativas e sua atualização visual por proximidade.
 -- Luz, partículas e cor são interpoladas no cliente, sem comunicar posição ou efeitos ao servidor.
@@ -38,12 +48,18 @@ function Controller.Iniciar()
     for _, instance in CollectionService:GetTagged("ReactiveCaveRune") do
         adicionar(instance)
     end
-    CollectionService:GetInstanceAddedSignal("ReactiveCaveRune"):Connect(adicionar)
-    CollectionService:GetInstanceRemovedSignal("ReactiveCaveRune"):Connect(function(instance)
-        entries[instance :: BasePart] = nil
-    end)
+    table.insert(
+        connections,
+        CollectionService:GetInstanceAddedSignal("ReactiveCaveRune"):Connect(adicionar)
+    )
+    table.insert(
+        connections,
+        CollectionService:GetInstanceRemovedSignal("ReactiveCaveRune"):Connect(function(instance)
+            entries[instance :: BasePart] = nil
+        end)
+    )
     local elapsed = 0
-    RunService.Heartbeat:Connect(function(dt)
+    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
         elapsed += dt
         if elapsed < 0.1 then
             return
@@ -75,7 +91,7 @@ function Controller.Iniciar()
                 stroke.Color = entry.color:Lerp(Color3.new(1, 1, 1), amount * 0.32)
             end
         end
-    end)
+    end))
 end
 
 return Controller

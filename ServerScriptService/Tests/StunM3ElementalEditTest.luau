@@ -25,6 +25,8 @@ return function(ambiente)
     local ConfiguracaoElemental = { Combo = { {}, {}, { DuracaoStun = 1.6 } } }
     local ConfiguracaoDash = { ReducaoEvasivoPorDano = 2 }
     local recargasEvasivo = ambiente.RecargasEvasivo
+    local RegistroInventario = { RegistrarConfronto = function() end }
+    local HabilidadesEspadas = { AoReceberDano = function() end, ResisteInterrupcao = function() return false end }
 ]] .. trecho .. "\nreturn CombatService\nend"
     modulo.Parent = game.ServerStorage
     local recipiente = Instance.new("Folder")

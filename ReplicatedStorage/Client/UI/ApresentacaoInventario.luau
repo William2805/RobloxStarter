@@ -2,11 +2,69 @@
 
 local Animacoes = game:GetService("TweenService")
 local Ciclo = game:GetService("RunService")
+local Entrada = game:GetService("UserInputService")
 local Configuracao = require(game.ReplicatedStorage.Shared.Config.ConfiguracaoInventario)
 local Camera = require(script.Parent.Parent.Controllers.CameraInventario)
 local Tema = require(script.Parent.TemaMedieval)
 
 local Apresentacao = {}
+
+local COR_FAIXA = Tema.Fundo
+local COR_FAIXA_SELECIONADA = Tema.Texto
+local PROPORCAO_FAIXA = 3.6
+-- Perspectiva: altura da borda direita (perto do personagem) relativa a esquerda (longe).
+-- Mesmo valor nos 3 cards = mesmo ponto de fuga e mesma inclinacao.
+local RAZAO_BORDA_DIREITA = 0.6
+local FATIAS = 32
+local BORDA = 3
+-- Tamanho da fonte do nome = altura do card * alturaEm(0.6) * esta fracao (cabe "MATERIAIS").
+local FRACAO_FONTE = 0.34
+
+local function alturaEm(x: number): number
+    return 1 + (RAZAO_BORDA_DIREITA - 1) * math.clamp(x, 0, 1)
+end
+local ATRASO_ENTRADA = 0.16
+
+-- Projeta um conteudo (texto/icone) no mesmo plano do trapezio: fatia em tiras verticais.
+-- Cada tira mostra um pedaco do conteudo com escala uniforme alturaEm(x) (altura E largura
+-- encolhem juntas), entao as bordas superior/inferior seguem a reta do card e as letras
+-- comprimem para a direita. Coordenadas em fracao do botao (card).
+local function fatiarPerspectiva(
+    pai: Instance,
+    xInicio: number,
+    larguraFonte: number,
+    alturaFonte: number,
+    n: number,
+    criar: () -> GuiObject
+): { GuiObject }
+    local objetos: { GuiObject } = {}
+    local passo = larguraFonte / n
+    local x = xInicio
+    for i = 0, n - 1 do
+        local s = alturaEm(x + passo * alturaEm(x) * 0.5)
+        local w = passo * s
+        local recorte = Instance.new("Frame")
+        recorte.Name = "Fatia"
+        recorte.BackgroundTransparency = 1
+        recorte.BorderSizePixel = 0
+        recorte.ClipsDescendants = true
+        recorte.Active = false
+        recorte.Position = UDim2.fromScale(x, 0)
+        recorte.Size = UDim2.fromScale(w, 1)
+        recorte.Parent = pai
+
+        local objeto = criar()
+        objeto.AnchorPoint = Vector2.new(0, 0.5)
+        -- Fonte inteira tem largura n (em fracoes da tira); a tira i mostra o pedaco i.
+        objeto.Position = UDim2.fromScale(-i, 0.5)
+        objeto.Size = UDim2.fromScale(n, alturaFonte * s)
+        objeto.Active = false
+        objeto.Parent = recorte
+        table.insert(objetos, objeto)
+        x += w
+    end
+    return objetos
+end
 
 local function configurarMoldura(imagem: ImageLabel | ImageButton, escala: number)
     -- A textura publicada tem 1024 px. Só o miolo estica; cantos e bordas são preservados.
@@ -29,6 +87,7 @@ function Apresentacao.Criar(
     local animacoes: { [Instance]: Tween } = {}
     local conexoes: { RBXScriptConnection } = {}
     local cards: { any } = {}
+    local selecionado = 1
 
     local progressoCards = Instance.new("NumberValue")
     progressoCards.Name = "ProgressoCardsInventario"
@@ -78,10 +137,11 @@ function Apresentacao.Criar(
     fecharCards.Visible = false
     fecharCards.ZIndex = 10
 
+    -- Indice 0 fica perto do personagem (menor); o ultimo fica longe (maior).
     local configuracoesCards = {
-        { Nome = "Espadas", Distancia = 2.4, Altura = 1.05, Proporcao = 0.9, Indice = 0 },
-        { Nome = "Materiais", Distancia = 2.55, Altura = -0.25, Proporcao = 1, Indice = 1 },
-        { Nome = "Cargas", Distancia = 2.7, Altura = -1.7, Proporcao = 1.1, Indice = 2 },
+        { Nome = "Espadas", Indice = 0 },
+        { Nome = "Materiais", Indice = 1 },
+        { Nome = "Cargas", Indice = 2 },
     }
 
     local function animar(objeto: Instance, propriedades: any)
@@ -112,6 +172,17 @@ function Apresentacao.Criar(
             return raiz.Position + Vector3.new(0, 0.5, 0)
         end
         return nil
+    end
+
+    -- O loop de frame so fica conectado com o inventario aberto (Abrir -> Fechar imediato/Destruir).
+    local atualizarCards: (passo: number) -> ()
+    local conexaoCards: RBXScriptConnection? = nil
+
+    local function desconectarCards()
+        if conexaoCards then
+            conexaoCards:Disconnect()
+            conexaoCards = nil
+        end
     end
 
     local function exibirCards(exibir: boolean)
@@ -159,6 +230,11 @@ function Apresentacao.Criar(
         quadro.Visible = false
         ajustar()
         camera.Iniciar()
+        if not conexaoCards then
+            conexaoCards = Ciclo.RenderStepped:Connect(function(passo)
+                atualizarCards(passo)
+            end)
+        end
         task.delay(Configuracao.DuracaoAbertura, function()
             if controlador.Ativo and controlador.Versao == versao then
                 controlador.MostrarCards()
@@ -175,6 +251,7 @@ function Apresentacao.Criar(
             quadro.Visible = false
             popup.Visible = false
             exibirCards(false)
+            desconectarCards()
             camera.Encerrar()
             return
         end
@@ -206,6 +283,7 @@ function Apresentacao.Criar(
 
     function controlador.Destruir()
         controlador.Fechar(true)
+        desconectarCards()
         for _, animacao in animacoes do
             animacao:Cancel()
         end
@@ -220,61 +298,116 @@ function Apresentacao.Criar(
         popup:Destroy()
     end
 
-    for _, definicao in configuracoesCards do
-        -- A projeção mantém o card perpendicular à câmera sem depender de adornos 3D.
+    for posicao, definicao in configuracoesCards do
         local grupo = Instance.new("CanvasGroup")
         grupo.Name = "CardInventario" .. definicao.Nome
-        grupo.AnchorPoint = Vector2.new(0.5, 0.5)
+        grupo.AnchorPoint = Vector2.new(1, 0.5)
         grupo.BackgroundTransparency = 1
-        grupo.Rotation = -6
         grupo.ZIndex = 10
         grupo.Visible = false
         grupo.Parent = tela
 
-        local botao = Instance.new("ImageButton")
+        -- Faixa angular: fundo escuro/claro, tira vermelha e losango, estilo cartaz.
+        local botao = Instance.new("TextButton")
         botao.Name = definicao.Nome
         botao.Size = UDim2.fromScale(1, 1)
+        botao.Text = ""
+        botao.AutoButtonColor = false
         botao.BackgroundTransparency = 1
-        configurarMoldura(botao, 0.16)
+        botao.BorderSizePixel = 0
         botao.Parent = grupo
 
-        local icone = Instance.new("ImageLabel")
-        icone.Name = "IconeCategoria"
-        icone.AnchorPoint = Vector2.new(0.5, 0.5)
-        icone.Position = UDim2.fromScale(0.18, 0.5)
-        icone.Size = UDim2.fromScale(0.22, 0.68)
-        icone.BackgroundTransparency = 1
-        icone.Image = Configuracao.ImagemIcones
-        icone.ImageRectOffset = Vector2.new(definicao.Indice * Configuracao.TamanhoIcone, 0)
-        icone.ImageRectSize = Vector2.one * Configuracao.TamanhoIcone
-        icone.ScaleType = Enum.ScaleType.Fit
-        icone.Parent = botao
+        -- Trapezio feito de fatias verticais: contorno vermelho por baixo, miolo por cima.
+        -- A altura de cada fatia cai linearmente da esquerda (alta) para a direita (baixa).
+        local fatiasMiolo: { Frame } = {}
+        for i = 0, FATIAS - 1 do
+            local x0 = i / FATIAS
+            local h = alturaEm((i + 0.5) / FATIAS)
+            local contorno = Instance.new("Frame")
+            contorno.Name = "Contorno"
+            contorno.AnchorPoint = Vector2.new(0, 0.5)
+            contorno.Position = UDim2.new(x0, 0, 0.5, 0)
+            contorno.Size = UDim2.new(1 / FATIAS, 1, h, 0)
+            contorno.BackgroundColor3 = Tema.Vermelho
+            contorno.BorderSizePixel = 0
+            contorno.Active = false
+            contorno.Parent = botao
 
-        local nome = Tema.Rotulo(
-            botao,
-            "Nome",
-            definicao.Nome:upper(),
-            UDim2.fromScale(0.34, 0.26),
-            UDim2.fromScale(0.57, 0.48),
-            18
-        )
-        nome.Font = Enum.Font.GothamBold
-        nome.TextScaled = true
-        local limite = Instance.new("UITextSizeConstraint")
-        limite.MaxTextSize = 19
-        limite.MinTextSize = 8
-        limite.Parent = nome
+            local miolo = Instance.new("Frame")
+            miolo.Name = "Miolo"
+            miolo.AnchorPoint = Vector2.new(0, 0.5)
+            local recuoEsq = if i == 0 then BORDA else 0
+            local recuoDir = if i == FATIAS - 1 then BORDA else 0
+            miolo.Position = UDim2.new(x0, recuoEsq, 0.5, 0)
+            miolo.Size = UDim2.new(1 / FATIAS, 1 - recuoEsq - recuoDir, h, -BORDA * 2)
+            miolo.BackgroundColor3 = if x0 < 0.07 then Tema.Vermelho else COR_FAIXA
+            miolo.BorderSizePixel = 0
+            miolo.Active = false
+            miolo.Parent = botao
+            if x0 >= 0.07 then
+                table.insert(fatiasMiolo, miolo)
+            end
+        end
+
+        local losango = Instance.new("Frame")
+        losango.Name = "Losango"
+        losango.AnchorPoint = Vector2.new(0.5, 0.5)
+        losango.Position = UDim2.fromScale(0.07, 0.5)
+        losango.Size = UDim2.fromScale(0.09, 0.09)
+        losango.SizeConstraint = Enum.SizeConstraint.RelativeXX
+        losango.Rotation = 45
+        losango.BackgroundColor3 = Tema.Vermelho
+        losango.BorderSizePixel = 0
+        losango.Parent = botao
+
+        -- Icone: fonte quadrada em pixels (altura 0.7 do card), projetada em tiras.
+        local alturaIcone = 0.7
+        fatiarPerspectiva(botao, 0.14, alturaIcone / PROPORCAO_FAIXA, alturaIcone, 12, function()
+            local tira = Instance.new("ImageLabel")
+            tira.Name = "IconeCategoria"
+            tira.BackgroundTransparency = 1
+            tira.Image = Configuracao.ImagemIcones
+            tira.ImageRectOffset = Vector2.new(definicao.Indice * Configuracao.TamanhoIcone, 0)
+            tira.ImageRectSize = Vector2.one * Configuracao.TamanhoIcone
+            tira.ScaleType = Enum.ScaleType.Stretch
+            return tira
+        end)
+
+        -- Nome: um unico TextLabel (sem fatiar), centrado verticalmente. O tamanho da fonte e
+        -- definido no loop a partir da altura local do trapezio (ver FRACAO_FONTE).
+        local rotulo = Instance.new("TextLabel")
+        rotulo.Name = "Nome"
+        rotulo.BackgroundTransparency = 1
+        rotulo.Text = definicao.Nome:upper()
+        rotulo.Font = Enum.Font.GothamBlack
+        rotulo.TextScaled = false
+        rotulo.TextSize = 14
+        rotulo.TextWrapped = false
+        rotulo.TextColor3 = COR_FAIXA_SELECIONADA
+        rotulo.TextXAlignment = Enum.TextXAlignment.Left
+        rotulo.TextYAlignment = Enum.TextYAlignment.Center
+        rotulo.AnchorPoint = Vector2.new(0, 0.5)
+        rotulo.Position = UDim2.fromScale(0.35, 0.5)
+        rotulo.Size = UDim2.fromScale(0.55, 0.5)
+        rotulo.Active = false
+        rotulo.Parent = botao
+        local nome = { rotulo }
 
         local card = {
             Grupo = grupo,
+            Botao = botao,
+            Fatias = fatiasMiolo,
+            Nome = nome,
             Definicao = definicao,
-            Destaque = 1,
+            Posicao = posicao,
+            Selecao = 0, -- 0..1, suavizado
         }
         table.insert(cards, card)
         table.insert(
             conexoes,
             botao.Activated:Connect(function()
                 if controlador.Pronto then
+                    selecionado = posicao
                     aoSelecionar(definicao.Nome)
                 end
             end)
@@ -282,20 +415,37 @@ function Apresentacao.Criar(
         table.insert(
             conexoes,
             botao.MouseEnter:Connect(function()
-                card.Destaque = 1.07
-            end)
-        )
-        table.insert(
-            conexoes,
-            botao.MouseLeave:Connect(function()
-                card.Destaque = 1
+                selecionado = posicao
             end)
         )
     end
 
     table.insert(
         conexoes,
-        Ciclo.RenderStepped:Connect(function()
+        Entrada.InputBegan:Connect(function(entrada, processada)
+            if processada or not controlador.NosCards or not controlador.Pronto then
+                return
+            end
+            local tecla = entrada.KeyCode
+            if
+                tecla == Enum.KeyCode.Up
+                or tecla == Enum.KeyCode.W
+                or tecla == Enum.KeyCode.DPadUp
+            then
+                selecionado = math.max(1, selecionado - 1)
+            elseif
+                tecla == Enum.KeyCode.Down
+                or tecla == Enum.KeyCode.S
+                or tecla == Enum.KeyCode.DPadDown
+            then
+                selecionado = math.min(#cards, selecionado + 1)
+            elseif tecla == Enum.KeyCode.Return or tecla == Enum.KeyCode.ButtonA then
+                aoSelecionar(configuracoesCards[selecionado].Nome)
+            end
+        end)
+    )
+
+    atualizarCards = function(passo: number)
             if not controlador.NosCards then
                 return
             end
@@ -309,56 +459,79 @@ function Apresentacao.Criar(
             local origem = origemMochila() or raiz.Position
             local pontoOrigem = cameraAtual:WorldToScreenPoint(origem)
             local pontoPersonagem = cameraAtual:WorldToScreenPoint(raiz.Position)
-            local larguraTela = cameraAtual.ViewportSize.X / math.max(1, cameraAtual.ViewportSize.Y)
-            local compressao = math.clamp(larguraTela / 1.65, 0.6, 1)
-            for _, card in cards do
-                local definicao = card.Definicao
-                local destino = raiz.Position
-                    - cameraAtual.CFrame.RightVector * definicao.Distancia * compressao
-                    + cameraAtual.CFrame.UpVector * definicao.Altura
-                    - cameraAtual.CFrame.LookVector * 0.25
-                local ponto = cameraAtual:WorldToScreenPoint(destino)
-                card.Grupo.Visible = ponto.Z > 0.1 and progresso > 0
-                local pixelsPorStud = cameraAtual.ViewportSize.Y
-                    / (2 * math.tan(math.rad(cameraAtual.FieldOfView / 2)) * math.max(0.1, ponto.Z))
-                local tamanho = definicao.Proporcao * card.Destaque * math.sqrt(compressao)
-                local limiteDireito = math.max(
-                    60,
-                    math.min(
-                        tela.AbsoluteSize.X - 12,
-                        pontoPersonagem.X - tela.AbsolutePosition.X - pixelsPorStud * 0.85 - 12
-                    )
+            local pixelsPorStud = cameraAtual.ViewportSize.Y
+                / (
+                    2
+                    * math.tan(math.rad(cameraAtual.FieldOfView / 2))
+                    * math.max(0.1, pontoPersonagem.Z)
                 )
-                local largura = math.min(
-                    tamanho * 3.2 * pixelsPorStud,
-                    tela.AbsoluteSize.X * 0.46,
-                    limiteDireito - 28
-                )
-                local altura = largura / 3.2
-                local margemX = (largura * math.cos(math.rad(6)) + altura * math.sin(math.rad(6)))
-                    / 2
-                local margemY = (altura * math.cos(math.rad(6)) + largura * math.sin(math.rad(6)))
-                    / 2
-                local destinoTela = Vector2.new(
-                    math.clamp(
-                        ponto.X - tela.AbsolutePosition.X,
-                        12 + margemX,
-                        limiteDireito - margemX
-                    ),
-                    math.clamp(
-                        ponto.Y - tela.AbsolutePosition.Y,
-                        12 + margemY,
-                        math.max(12 + margemY, tela.AbsoluteSize.Y - 60 - margemY)
-                    )
-                )
-                local origemTela = Vector2.new(pontoOrigem.X, pontoOrigem.Y) - tela.AbsolutePosition
-                local posicao = origemTela:Lerp(destinoTela, progresso)
-                card.Grupo.Position = UDim2.fromOffset(posicao.X, posicao.Y)
-                card.Grupo.Size = UDim2.fromOffset(largura * progresso, altura * progresso)
-                card.Grupo.GroupTransparency = 1 - progresso
+            local tamanhoTela = tela.AbsoluteSize
+            local bordaPersonagem =
+                math.min(tamanhoTela.X - 12, pontoPersonagem.X - tela.AbsolutePosition.X - pixelsPorStud * 0.85)
+            local direita = math.max(120, bordaPersonagem)
+            local largura0 = math.max(
+                60,
+                math.min(tamanhoTela.X * 0.3, 380, (direita - 12 - 20) / 1.6)
+            )
+            local abertura = math.min(largura0, tamanhoTela.Y * 0.5)
+            local centroY = pontoPersonagem.Y - tela.AbsolutePosition.Y
+            local origemTela = Vector2.new(pontoOrigem.X, pontoOrigem.Y) - tela.AbsolutePosition
+            local total = #cards
+            local suavizar = 1 - math.exp(-14 * passo)
+
+            -- Espacamento vertical identico: todos os cards tem a mesma altura e o mesmo
+            -- passo entre centros; o bloco inteiro e deslocado (nunca cada card) para caber.
+            local alturaCard = largura0 / PROPORCAO_FAIXA
+            local minimoY = 12 + alturaCard / 2
+            local maximoY = tamanhoTela.Y - 60 - alturaCard / 2
+            local passoY = if total > 1 then abertura * 1.1 / (total - 1) else 0
+            if total > 1 then
+                passoY = math.max(0, math.min(passoY, (maximoY - minimoY) / (total - 1)))
             end
-        end)
-    )
+            local meioBloco = (total - 1) * passoY / 2
+            local centroBloco = math.clamp(centroY, minimoY + meioBloco, math.max(minimoY + meioBloco, maximoY - meioBloco))
+
+            for _, card in cards do
+                local t = if total > 1 then (card.Posicao - 1) / (total - 1) else 0
+                local alvoSelecao = if card.Posicao == selecionado then 1 else 0
+                card.Selecao += (alvoSelecao - card.Selecao) * suavizar
+                local sel: number = card.Selecao
+
+                -- Entrada escalonada: cada faixa usa uma janela do mesmo progresso.
+                local janela = math.clamp((progresso - t * ATRASO_ENTRADA * 2) / (1 - ATRASO_ENTRADA * 2), 0, 1)
+                local suave = 1 - (1 - janela) ^ 3
+
+                -- Todos os cards com o mesmo tamanho; so a forma (trapezio) da a profundidade.
+                local largura = largura0
+                local altura = largura / PROPORCAO_FAIXA
+                local deslocar = sel * 16
+                local destinoTela = Vector2.new(
+                    math.clamp(direita - deslocar, 12 + largura, tamanhoTela.X - 12),
+                    centroBloco + (card.Posicao - 1) * passoY - meioBloco
+                )
+                local posicao = origemTela:Lerp(destinoTela, suave)
+
+                card.Grupo.Visible = pontoPersonagem.Z > 0.1 and progresso > 0
+                card.Grupo.Position = UDim2.fromOffset(posicao.X, posicao.Y)
+                card.Grupo.Size = UDim2.fromOffset(largura * suave, altura * suave)
+                card.Grupo.Rotation = 0
+                card.Grupo.GroupTransparency = 1 - suave
+                card.Grupo.ZIndex = 10 + (if card.Posicao == selecionado then 1 else 0)
+
+                -- Cor invertida na selecao.
+                local corFaixa = COR_FAIXA:Lerp(COR_FAIXA_SELECIONADA, sel)
+                for _, fatia in card.Fatias do
+                    fatia.BackgroundColor3 = corFaixa
+                end
+                local corNome = COR_FAIXA_SELECIONADA:Lerp(COR_FAIXA, sel)
+                -- Fonte estavel: proporcional a altura do card na altura media do texto (x ~0.6).
+                local tamanhoFonte = math.max(8, math.floor(altura * alturaEm(0.6) * FRACAO_FONTE))
+                for _, rotulo in card.Nome do
+                    (rotulo :: TextLabel).TextColor3 = corNome;
+                    (rotulo :: TextLabel).TextSize = tamanhoFonte
+                end
+            end
+    end
     table.insert(
         conexoes,
         voltar.Activated:Connect(function()
