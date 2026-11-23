@@ -91,10 +91,12 @@ local function iniciarRecarga(sessao: any)
     sessao.Jogador:SetAttribute("Recarga" .. sessao.Habilidade, prazo)
 end
 
-local function liberarFisica(registro: any)
-    if not registro then
-        return
-    end
+-- Devoluções de posse de rede em espera, por raiz. Evita que o cliente retome a posição que
+-- simulava antes da parada (salto visível): o servidor segura a posse por uma janela curta.
+local JANELA_DEVOLUCAO = 0.2
+local devolucoes: { [BasePart]: any } = {}
+
+local function restaurarPosse(registro: any)
     if registro.Raiz.Parent then
         pcall(function()
             if registro.Automatica then
@@ -106,7 +108,41 @@ local function liberarFisica(registro: any)
     end
 end
 
+local function liberarFisica(registro: any)
+    if not registro then
+        return
+    end
+    local raiz: BasePart = registro.Raiz
+    if not raiz.Parent then
+        return
+    end
+    pcall(function()
+        raiz:SetNetworkOwner(nil)
+        local velocidade = raiz.AssemblyLinearVelocity
+        raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
+    end)
+    local pendente = { Registro = registro }
+    devolucoes[raiz] = pendente
+    task.delay(JANELA_DEVOLUCAO, function()
+        -- Cancelada se outra habilidade reassumiu a física nesse intervalo.
+        if devolucoes[raiz] ~= pendente then
+            return
+        end
+        devolucoes[raiz] = nil
+        restaurarPosse(registro)
+    end)
+end
+
 local function assumirFisica(raiz: BasePart): any
+    local pendente = devolucoes[raiz]
+    if pendente then
+        -- Reaproveita o registro original: o estado atual (dono nil) não é o de origem.
+        devolucoes[raiz] = nil
+        pcall(function()
+            raiz:SetNetworkOwner(nil)
+        end)
+        return pendente.Registro
+    end
     local registro = { Raiz = raiz, Automatica = true, Proprietario = nil }
     pcall(function()
         registro.Automatica = raiz:GetNetworkOwnershipAuto()
@@ -140,6 +176,10 @@ local function pararAvanco(sessao: any)
     if sessao.Raiz.Parent then
         local velocidade = sessao.Raiz.AssemblyLinearVelocity
         sessao.Raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
+        -- Destruir a hitbox (solda) também recalcula a posse: mantém no servidor até liberarFisica.
+        pcall(function()
+            sessao.Raiz:SetNetworkOwner(nil)
+        end)
     end
 end
 
