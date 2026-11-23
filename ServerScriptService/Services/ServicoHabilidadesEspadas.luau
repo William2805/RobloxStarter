@@ -410,6 +410,13 @@ local function avancar(sessao: any, direcao: Vector3)
         if not vigente(sessao) or sessao.Fase ~= "Avanco" then
             return
         end
+        -- Soldar a hitbox na raiz recalcula a posse de rede e devolve a física ao cliente:
+        -- o servidor deixaria de ver o avanço e a hitbox varreria só o ponto de partida.
+        if sessao.Raiz:GetNetworkOwner() ~= nil then
+            pcall(function()
+                sessao.Raiz:SetNetworkOwner(nil)
+            end)
+        end
         local posicao = sessao.Raiz.Position
         -- Consulta o trecho fisico completo antes de encerrar a fase ou destruir a hitbox.
         if sessao.Hitbox and sessao.Hitbox.Consultar then
@@ -502,6 +509,10 @@ local function avancar(sessao: any, direcao: Vector3)
             return true
         end
         return false
+    end)
+    -- A solda da hitbox recalcula a posse de rede: o servidor reassume a física do avanço.
+    pcall(function()
+        sessao.Raiz:SetNetworkOwner(nil)
     end)
     -- A consulta inicial pode capturar imediatamente, antes de Iniciar devolver o registro.
     if sessao.Fase ~= "Avanco" then
