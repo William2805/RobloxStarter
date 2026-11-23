@@ -52,6 +52,7 @@ local Notify = garantirRemote(remotes, "Notify")
 local EstadoSalaChefe = garantirRemote(remotes, "EstadoSalaChefe")
 local EstadoInventario = garantirRemote(remotes, "EstadoInventario")
 
+require(Services.ServicoGruposColisao).Inicializar()
 DataService:Inicializar()
 WorldService:Inicializar()
 InventoryService:Inicializar(DataService)

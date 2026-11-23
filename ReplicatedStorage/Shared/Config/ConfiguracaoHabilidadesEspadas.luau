@@ -18,6 +18,9 @@ return congelar({
             DuracaoStun = 1,
             RecuperacaoBloqueio = 1,
             RecuperacaoErro = 0.2,
+            -- Ao capturar, o alvo é deslocado para esta distância à frente do atacante.
+            DistanciaCaptura = 3.5,
+            DuracaoPuxao = 0.08,
         },
         CorteRapido = {
             Nome = "Corte Rápido",
@@ -30,6 +33,10 @@ return congelar({
             DanoMaximo = 12,
             DuracaoStun = 1,
             Recuperacao = 0.15,
+            TamanhoHitbox = Vector3.new(7, 6, 6),
+            DeslocamentoHitbox = -2.5,
+            -- Durante o avanço o atacante atravessa players, monstros e bonecos.
+            GrupoColisaoAvanco = "AvancoAtravessaPersonagens",
         },
         CorteVendaval = {
             Nome = "Corte de Vendaval",
@@ -41,8 +48,7 @@ return congelar({
             Tamanho = Vector3.new(8, 6, 2),
             Preparacao = 0.25,
             Recuperacao = 0.25,
-            Impulso = 65,
-            DuracaoRagdoll = 3,
+            -- Knockback igual ao 4º M1 (Finalizador, Variante "Normal").
         },
     },
     Animacoes = {

@@ -76,4 +76,40 @@ return function(dependencias: any?)
         "Recargas independentes"
     )
     assert(Armas.ObterPorId("UpgradedSword").Damage == 28, "Espada Aprimorada preservada")
+
+    -- Captura do Z: o alvo vai para a distancia configurada a frente do atacante.
+    assert(conjunto.OndaCortes.DistanciaCaptura == 3.5 and conjunto.OndaCortes.DuracaoPuxao == 0.08)
+    local function proximo(a: number, b: number): boolean
+        return math.abs(a - b) < 0.001
+    end
+    local quadro = CFrame.new(10, 4, 20)
+    local destino = Regras.DestinoCaptura(quadro, Vector3.new(12, 1, 0), 3.5)
+    assert(
+        proximo(destino.Position.X, 10) and proximo(destino.Position.Z, 16.5),
+        "Alvo fica 3.5 studs a frente do atacante"
+    )
+    assert(proximo(destino.Position.Y, 1), "Y do alvo e preservado, nao o do atacante")
+    assert(
+        proximo(destino.LookVector.Y, 0) and destino.LookVector:Dot(Vector3.new(0, 0, 1)) > 0.999,
+        "Alvo olha horizontalmente para o atacante"
+    )
+    -- Pitch do atacante (olhando para baixo) nao altera a distancia nem a altura do alvo.
+    local inclinado = CFrame.lookAt(Vector3.zero, Vector3.new(1, -1, 0))
+    destino = Regras.DestinoCaptura(inclinado, Vector3.new(0, 7, 0), 3.5)
+    assert(
+        proximo(destino.Position.X, 3.5) and proximo(destino.Position.Z, 0),
+        "Frente usa apenas a componente horizontal"
+    )
+    assert(proximo(destino.Position.Y, 7) and destino.LookVector:Dot(Vector3.new(-1, 0, 0)) > 0.999)
+    -- Caso degenerado: atacante olhando reto para cima ou para baixo usa (0, 0, -1).
+    local vertical = CFrame.new(5, 0, 5) * CFrame.Angles(-math.pi / 2, 0, 0)
+    destino = Regras.DestinoCaptura(vertical, Vector3.new(0, 2, 0), 3.5)
+    assert(
+        proximo(destino.Position.X, 5) and proximo(destino.Position.Z, 1.5),
+        "LookVector vertical usa a frente padrao (0, 0, -1)"
+    )
+    assert(proximo(destino.Position.Y, 2) and destino.LookVector:Dot(Vector3.new(0, 0, 1)) > 0.999)
+    -- Limite: distancia zero deixa o alvo sobre o atacante, na altura dele.
+    destino = Regras.DestinoCaptura(quadro, Vector3.new(0, 1, 0), 0)
+    assert(proximo(destino.Position.X, 10) and proximo(destino.Position.Z, 20))
 end

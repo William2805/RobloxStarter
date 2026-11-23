@@ -2,6 +2,10 @@
 
 -- Isola o caminho de impacto, sem jogadores, fisica ou animacoes em execucao.
 return function()
+    -- Le o Source do CombatService: exclusivo de Edit (em Play, Source e bloqueado).
+    if game:GetService("RunService"):IsRunning() then
+        return
+    end
     local fonte = script.Parent.Parent.Services.CombatService.Source
     local inicio = assert(fonte:find("function CombatService:ResolverImpactoBase", 1, true))
     local fim = assert(fonte:find("-- O adaptador booleano", inicio, true))

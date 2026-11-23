@@ -1,6 +1,10 @@
 --!strict
 
 return function()
+    -- Le o Source do CombatService: exclusivo de Edit (em Play, Source e bloqueado).
+    if game:GetService("RunService"):IsRunning() then
+        return
+    end
     local fonte = script.Parent.Parent.Services.CombatService.Source
     local inicio = assert(fonte:find("function CombatService:TentarEsquiva", 1, true))
     local fim = assert(fonte:find("function CombatService:TentarImpactoArcano", inicio, true))

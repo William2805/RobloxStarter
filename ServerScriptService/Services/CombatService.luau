@@ -826,27 +826,6 @@ function CombatService:AtordoarAlvoHabilidade(modelo: Model, duracao: number)
     end)
 end
 
-function CombatService:DerrubarAlvoHabilidade(modelo: Model, direcao: Vector3, configuracao: any)
-    HabilidadesEspadas.Interromper(modelo)
-    local horizontal = direcao * Vector3.new(1, 0, 1)
-    local impulso = if horizontal.Magnitude > 0.001
-        then horizontal.Unit * configuracao.Impulso
-        else Vector3.zero
-    local jogador: any = Players:GetPlayerFromCharacter(modelo)
-        or (if bonecosRegistrados[modelo] then modelo else nil)
-    if not modelo:GetAttribute("Ragdoll") and not (jogador and jogador:GetAttribute("Ragdoll")) then
-        if jogador then
-            self:AplicarRagdoll(jogador, impulso, nil, configuracao.DuracaoRagdoll)
-        else
-            EnemyService:SuspenderHabilidade(modelo)
-            ServicoRagdoll.Ativar(modelo, configuracao.DuracaoRagdoll)
-            ServicoImpulso.Aplicar(modelo, impulso)
-        end
-    else
-        ServicoImpulso.Aplicar(modelo, impulso)
-    end
-end
-
 function CombatService:PodeTrocarArma(jogador: Player): boolean
     local podeAgir = self:PodeAgir(jogador, true)
     local estado = obterEstadoCombate(jogador)
