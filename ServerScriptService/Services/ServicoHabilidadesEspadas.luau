@@ -477,7 +477,14 @@ local function avancar(sessao: any, direcao: Vector3)
             return false
         end
         if sessao.Habilidade == "OndaCortes" then
-            return capturar(sessao, alvo)
+            -- Um erro na captura não pode deixar atacante e alvo presos: encerra e libera tudo.
+            local ok, resultado = pcall(capturar, sessao, alvo)
+            if not ok then
+                warn("[HabilidadesEspadas] Falha ao capturar: " .. tostring(resultado))
+                Servico.Encerrar(sessao.Jogador, true)
+                return false
+            end
+            return resultado
         end
         local maxima = sessao.Carga >= 1
         if
