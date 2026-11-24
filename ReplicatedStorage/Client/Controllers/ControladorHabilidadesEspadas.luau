@@ -13,6 +13,7 @@ local Ataques = require(script.Parent.Parent.Animators.SwordAttackAnimator)
 local Indicadores = require(script.Parent.Parent.UI.IndicadoresHabilidadesEspadas)
 local Efeitos = require(script.Parent.EfeitosHabilidadesEspadas)
 local MiraAtaque = require(script.Parent.ControladorMiraAtaque)
+local Avanco = require(script.Parent.AvancoHabilidadeLocal)
 
 local Controlador = {}
 local iniciado = false
@@ -158,13 +159,24 @@ function Controlador.Iniciar()
     end)
     Entrada.WindowFocusReleased:Connect(cancelarCarga)
     Entrada.TextBoxFocused:Connect(cancelarCarga)
-    jogador.CharacterRemoving:Connect(cancelarCarga)
+    jogador.CharacterRemoving:Connect(function()
+        cancelarCarga()
+        Avanco.Parar()
+    end)
     remoto.OnClientEvent:Connect(function(evento, dados)
         if evento ~= "HabilidadeEspada" or type(dados) ~= "table" then
             return
         end
         Efeitos.Receber(dados)
-        if dados.Personagem == jogador.Character then
+        local personagemLocal = jogador.Character
+        if personagemLocal and dados.Personagem == personagemLocal then
+            if dados.Fase == "Avanco" then
+                Avanco.Iniciar(personagemLocal, dados)
+            elseif dados.Fase == "Sequencia" then
+                Avanco.Segurar(personagemLocal)
+            else
+                Avanco.Parar()
+            end
             if dados.Fase == "Encerrar" then
                 carregando = false
                 entradaCarga = nil
