@@ -46,7 +46,7 @@ function AvancoHabilidadeLocal.Parar()
     end
 end
 
-local function preparar(personagem: Model): (Humanoid, BasePart)?
+local function preparar(personagem: Model): (Humanoid?, BasePart?)
     local humanoide = personagem:FindFirstChildOfClass("Humanoid")
     local raiz = personagem:FindFirstChild("HumanoidRootPart")
     if not humanoide or not raiz or not raiz:IsA("BasePart") or humanoide.Health <= 0 then

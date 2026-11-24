@@ -14,8 +14,8 @@ return function(dependencias: any?)
     assert(conjunto.OndaCortes.Distancia == Dash.ObterDistancia("Frente"))
     assert(conjunto.OndaCortes.DuracaoAvanco == Dash.ObterDuracaoImpulso("Frente"))
     assert(conjunto.CorteRapido.Distancia == conjunto.OndaCortes.Distancia)
-    assert(conjunto.CorteRapido.DuracaoAvanco == 0.2)
-    assert(math.abs(conjunto.CorteRapido.Distancia / 0.2 - 102.75) < 0.001)
+    assert(conjunto.CorteRapido.DuracaoAvanco == 0.1)
+    assert(math.abs(conjunto.CorteRapido.Distancia / 0.1 - 205.5) < 0.001)
     for _, nome in
         {
             "AvancoOnda",
