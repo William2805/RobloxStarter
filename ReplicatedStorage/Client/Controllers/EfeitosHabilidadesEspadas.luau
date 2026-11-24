@@ -29,6 +29,33 @@ local function limpar(modelo: Model)
     end
 end
 
+-- Flash branco de carga maxima: sobe em 0,04 s e decai em 0,2 s (Highlight + luz).
+local function dispararFlash(registro: any)
+    local brilho: Highlight = registro.Brilho
+    local luz: PointLight = registro.Luz
+    brilho.FillTransparency = 0.6
+    brilho.OutlineTransparency = 0.6
+    brilho.Enabled = true
+    luz.Brightness = 2
+    local subida = TweenInfo.new(0.04, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local descida = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    local alvoSubida = { FillTransparency = 0, OutlineTransparency = 0 }
+    local alvoDescida = { FillTransparency = 1, OutlineTransparency = 1 }
+    local subir = Animacoes:Create(brilho, subida, alvoSubida)
+    local descer = Animacoes:Create(brilho, descida, alvoDescida)
+    local luzSobe = Animacoes:Create(luz, subida, { Brightness = 8 })
+    local luzDesce = Animacoes:Create(luz, descida, { Brightness = 0 })
+    subir.Completed:Once(function()
+        descer:Play()
+        luzDesce:Play()
+    end)
+    descer.Completed:Once(function()
+        brilho.Enabled = false
+    end)
+    subir:Play()
+    luzSobe:Play()
+end
+
 local function criarArco(quadro: CFrame, largura: number, altura: number, duracao: number?): Model
     local modelo = Instance.new("Model")
     modelo.Name = "CorteVentoLocal"
@@ -260,10 +287,19 @@ local conexaoRegistros: RBXScriptConnection? = Ciclo.RenderStepped:Connect(funct
         if not registro.Brilho then
             continue
         end
-        local progresso = math.clamp((workspace:GetServerTimeNow() - registro.Inicio) / 2, 0, 1)
+        local progresso = math.clamp((workspace:GetServerTimeNow() - registro.Inicio)
+                / Catalogo.StarterSword.CorteRapido.TempoCarga,
+            0,
+            1
+        )
         Originais.Intensificar(registro.Estados, progresso)
-        registro.Brilho.Enabled = progresso >= 1
-        registro.Luz.Brightness = progresso * 2
+        if progresso >= 1 and not registro.Flash then
+            registro.Flash = true -- uma vez por carga
+            dispararFlash(registro)
+        end
+        if not registro.Flash then
+            registro.Luz.Brightness = progresso * 2
+        end
         if registro.Destaque and registro.Destaque.Parent then
             registro.Destaque.FillTransparency = registro.Preenchimento
                 + (0.3 - registro.Preenchimento) * progresso

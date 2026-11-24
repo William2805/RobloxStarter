@@ -28,12 +28,13 @@ return congelar({
             Tecla = "X",
             Recarga = 10,
             Distancia = RegrasDash.ObterDistancia("Frente"),
-            DuracaoAvanco = 0.2,
+            -- Avanço quase instantâneo: 0,1 s de deslocamento + 0,1 s de recuperação.
+            DuracaoAvanco = 0.1,
             TempoCarga = 2,
             DanoMinimo = 5,
             DanoMaximo = 12,
             DuracaoStun = 1,
-            Recuperacao = 0.15,
+            Recuperacao = 0.1,
             TamanhoHitbox = Vector3.new(7, 6, 6),
             DeslocamentoHitbox = -2.5,
             -- Durante o avanço o atacante atravessa players, monstros e bonecos.

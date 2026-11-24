@@ -173,7 +173,8 @@ local function pararAvanco(sessao: any)
         sessao.GrupoAvanco = nil
         Grupos.Restaurar(sessao.Personagem)
     end
-    if sessao.Raiz.Parent then
+    -- Sem registro de física, o servidor nunca assumiu (Carga cancelada): não toca na posse.
+    if sessao.Fisica and sessao.Raiz.Parent then
         local velocidade = sessao.Raiz.AssemblyLinearVelocity
         sessao.Raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
         -- Destruir a hitbox (solda) também recalcula a posse: mantém no servidor até liberarFisica.
@@ -667,8 +668,8 @@ function Servico.Solicitar(
             local horizontal = direcao * Vector3.new(1, 0, 1)
             if horizontal.Magnitude > 0.001 then
                 sessao.UltimaMira = os.clock()
-                sessao.Raiz.CFrame =
-                    CFrame.lookAt(sessao.Raiz.Position, sessao.Raiz.Position + horizontal.Unit)
+                -- Só registra a mira validada; o cliente gira o próprio personagem.
+                sessao.DirecaoMira = horizontal.Unit
             end
         end
         return
@@ -692,6 +693,8 @@ function Servico.Solicitar(
         )
         iniciarRecarga(sessao)
         jogador:SetAttribute("InicioCargaCorteRapido", nil)
+        -- O servidor assume a física só agora, antes de orientar a raiz e avançar.
+        sessao.Fisica = assumirFisica(sessao.Raiz)
         avancar(sessao, horizontal.Unit)
         return
     end
@@ -740,7 +743,9 @@ function Servico.Solicitar(
         Combo = if habilidade == "OndaCortes"
             then Regras.GuardarCombo(estado.ComboStage, estado.ComboExpiresAt, os.clock())
             else nil,
-        Fisica = assumirFisica(raiz),
+        -- CorteRapido: o cliente segue dono da física durante a Carga (gira o personagem);
+        -- o servidor só assume no Soltar.
+        Fisica = if habilidade == "CorteRapido" then nil else assumirFisica(raiz),
     }
     combate:IniciarHabilidade(jogador)
     sessoes[jogador] = sessao
@@ -819,7 +824,8 @@ function Servico.Solicitar(
         animar(sessao, "CorteVendaval", configuracao.Preparacao + configuracao.Recuperacao)
         task.delay(configuracao.Preparacao, function()
             if vigente(sessao) then
-                lancarVendaval(sessao, direcao.Unit)
+                -- Só a direção horizontal: a onda segue reta no plano, sem subir nem descer com a câmera.
+                lancarVendaval(sessao, horizontal.Unit)
                 recuperar(sessao, configuracao.Recuperacao)
             end
         end)
