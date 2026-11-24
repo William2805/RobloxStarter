@@ -174,6 +174,8 @@ function Controlador.Iniciar()
                 Avanco.Iniciar(personagemLocal, dados)
             elseif dados.Fase == "Sequencia" then
                 Avanco.Segurar(personagemLocal)
+            elseif dados.Fase == "Recuperacao" and dados.Cancelado ~= true then
+                Avanco.AoRecuperar()
             else
                 Avanco.Parar()
             end

@@ -26,6 +26,11 @@ local ultimasSolicitacoes: { [Player]: number } = {}
 local TOLERANCIA_LATENCIA = 0.15
 local MARGEM_VELOCIDADE = 1.35
 local FOLGA_DESLOCAMENTO = 3
+local TEMPO_SEGURANCA_AVANCO = 0.35
+local TEMPO_MAXIMO_AVANCO = 1.5
+local MARGEM_FIM_DISTANCIA = 0.5
+local VELOCIDADE_PARADO = 1
+local TEMPO_PARADO = 0.12
 local proximoIdentificador = 0
 local combate: any
 local inventario: any
@@ -444,6 +449,14 @@ local function avancar(sessao: any, direcao: Vector3)
     end
     local ultimaObservacao = inicio
     local horizontal = Vector3.new(1, 0, 1)
+    -- Fim por deslocamento/velocidade; o tempo é só rede de segurança e cresce com o ping.
+    local limiteTempo = math.min(
+        configuracao.DuracaoAvanco
+            + TEMPO_SEGURANCA_AVANCO
+            + 2 * sessao.Jogador:GetNetworkPing(),
+        TEMPO_MAXIMO_AVANCO
+    )
+    local inicioParada: number? = nil
     sessao.Deslocamento = Ciclo.Heartbeat:Connect(function(intervalo)
         if not vigente(sessao) or sessao.Fase ~= "Avanco" then
             return
@@ -458,9 +471,7 @@ local function avancar(sessao: any, direcao: Vector3)
             or passoHorizontal
                 > velocidadeMaxima * MARGEM_VELOCIDADE * (agora - ultimaObservacao + TOLERANCIA_LATENCIA)
                     + FOLGA_DESLOCAMENTO
-            or percorrido
-                > velocidadeMaxima * MARGEM_VELOCIDADE * (tempo + TOLERANCIA_LATENCIA)
-                    + FOLGA_DESLOCAMENTO
+            or percorrido > configuracao.Distancia + FOLGA_DESLOCAMENTO
         then
             local raiz = sessao.Raiz
             local jogador = sessao.Jogador
@@ -500,13 +511,26 @@ local function avancar(sessao: any, direcao: Vector3)
             deslocamento + direcao * velocidade * intervalo,
             parametros
         )
+        -- Parado: o movimento já começou e a velocidade horizontal replicada zerou.
+        local parado = false
+        if percorrido > 1 then
+            local velocidadeReplicada =
+                (sessao.Raiz.AssemblyLinearVelocity * horizontal).Magnitude
+            if velocidadeReplicada < VELOCIDADE_PARADO then
+                inicioParada = inicioParada or agora
+                parado = agora - (inicioParada :: number) >= TEMPO_PARADO
+            else
+                inicioParada = nil
+            end
+        end
         if
             (
                 contato
                 and RegrasDash.ContatoBloqueiaDash(contato.Normal, sessao.Humanoide.MaxSlopeAngle)
             )
-            or tempo >= configuracao.DuracaoAvanco + TOLERANCIA_LATENCIA
-            or percorrido >= configuracao.Distancia
+            or tempo >= limiteTempo
+            or percorrido >= configuracao.Distancia - MARGEM_FIM_DISTANCIA
+            or parado
         then
             -- Varredura do trecho final (posição atual) antes de encerrar o avanço.
             if sessao.Hitbox and sessao.Hitbox.Consultar then
@@ -522,7 +546,7 @@ local function avancar(sessao: any, direcao: Vector3)
     sessao.Hitbox = Hitboxes.Iniciar(sessao.Personagem, {
         Tamanho = configuracao.TamanhoHitbox or Vector3.new(4.962646, 5.5, 3.674789),
         Deslocamento = CFrame.new(0, 0, configuracao.DeslocamentoHitbox or -2),
-        Duracao = configuracao.DuracaoAvanco + TOLERANCIA_LATENCIA + 0.05,
+        Duracao = limiteTempo + 0.05,
         OrdenarPorDistancia = true,
         ObterQuadros = function()
             local atual = sessao.Raiz.Position

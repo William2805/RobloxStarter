@@ -11,7 +11,7 @@ local Configuracao = require(Armazenamento.Shared.Config.ConfiguracaoDash)
 local Regras = require(Armazenamento.Shared.Combat.RegrasDash)
 local ImpulsoHorizontal = require(Armazenamento.Shared.Utils.ImpulsoHorizontal)
 
-local LATENCIA_MAXIMA = 0.15
+local TEMPO_SEGURANCA = 0.6
 
 local AvancoHabilidadeLocal = {}
 
@@ -23,6 +23,7 @@ type Execucao = {
     Apoio: Attachment,
     Conexao: RBXScriptConnection?,
     RotacaoAutomatica: boolean,
+    Avancando: boolean,
 }
 local execucao: Execucao? = nil
 
@@ -67,6 +68,7 @@ local function criar(personagem: Model, humanoide: Humanoid, raiz: BasePart): Ex
         Apoio = apoio,
         Conexao = nil,
         RotacaoAutomatica = humanoide.AutoRotate,
+        Avancando = false,
     }
     execucao = atual
     humanoide.AutoRotate = false
@@ -119,14 +121,12 @@ function AvancoHabilidadeLocal.Iniciar(personagem: Model, dados: { [string]: any
     end
     local perfil = parametrosAvanco.PerfilDash
     local usaPerfil = type(perfil) == "string"
-    local inicio = if type(dados.Inicio) == "number" then dados.Inicio else Mundo:GetServerTimeNow()
-    local atraso = math.clamp(Mundo:GetServerTimeNow() - inicio, 0, LATENCIA_MAXIMA)
-    -- O salto de tempo nunca passa de metade da duracao (dashes curtos como o X);
-    -- o que nao foi saltado vira tempo extra, entao a Distancia e sempre percorrida.
-    local decorrido = math.min(atraso, duracao * 0.5)
-    local tempoMaximo = duracao + (atraso - decorrido)
+    -- Sem salto de tempo por latencia: o avanco e delimitado por velocidade e deslocamento.
+    -- O tempo so serve como timeout de seguranca local.
+    local tempoMaximo = duracao + TEMPO_SEGURANCA
 
     local atual = criar(personagem, pronto, raiz)
+    atual.Avancando = true
     local posicao = raiz.Position
     raiz.CFrame = CFrame.lookAt(posicao, posicao + direcao)
     local origem = posicao
@@ -134,7 +134,7 @@ function AvancoHabilidadeLocal.Iniciar(personagem: Model, dados: { [string]: any
     parametros.FilterType = Enum.RaycastFilterType.Exclude
     parametros.FilterDescendantsInstances = { personagem }
     parametros.RespectCanCollide = true
-    local tempo = decorrido
+    local tempo = 0
     local velocidadeBase = distancia / duracao
 
     atual.Conexao = Ciclo.PreSimulation:Connect(function(intervalo: number)
@@ -169,6 +169,15 @@ function AvancoHabilidadeLocal.Iniciar(personagem: Model, dados: { [string]: any
         end
         atual.Impulso.PlaneVelocity = Vector2.new(direcao.X, direcao.Z) * math.max(velocidade, 0)
     end)
+end
+
+-- Fase "Recuperacao" (pode chegar cedo por ping): se ha avanco em curso, ele termina a
+-- distancia (ou parede/timeout) e so entao para; sem avanco, nao ha nada a fazer.
+function AvancoHabilidadeLocal.AoRecuperar()
+    local atual = execucao
+    if atual and not atual.Avancando then
+        AvancoHabilidadeLocal.Parar()
+    end
 end
 
 -- Fase "Sequencia" do Z: o personagem fica parado ate a proxima fase.
