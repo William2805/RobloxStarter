@@ -120,10 +120,11 @@ function AvancoHabilidadeLocal.Iniciar(personagem: Model, dados: { [string]: any
     local perfil = parametrosAvanco.PerfilDash
     local usaPerfil = type(perfil) == "string"
     local inicio = if type(dados.Inicio) == "number" then dados.Inicio else Mundo:GetServerTimeNow()
-    local decorrido = math.clamp(Mundo:GetServerTimeNow() - inicio, 0, LATENCIA_MAXIMA)
-    if decorrido >= duracao then
-        return
-    end
+    local atraso = math.clamp(Mundo:GetServerTimeNow() - inicio, 0, LATENCIA_MAXIMA)
+    -- O salto de tempo nunca passa de metade da duracao (dashes curtos como o X);
+    -- o que nao foi saltado vira tempo extra, entao a Distancia e sempre percorrida.
+    local decorrido = math.min(atraso, duracao * 0.5)
+    local tempoMaximo = duracao + (atraso - decorrido)
 
     local atual = criar(personagem, pronto, raiz)
     local posicao = raiz.Position
@@ -145,11 +146,11 @@ function AvancoHabilidadeLocal.Iniciar(personagem: Model, dados: { [string]: any
         end
         tempo += intervalo
         local percorrido = (raiz.Position - origem) * Vector3.new(1, 0, 1)
-        if tempo >= duracao or percorrido.Magnitude >= distancia then
+        if tempo >= tempoMaximo or percorrido.Magnitude >= distancia then
             AvancoHabilidadeLocal.Parar()
             return
         end
-        local velocidade = if usaPerfil
+        local velocidade = if usaPerfil and tempo < duracao
             then Regras.ObterVelocidade(perfil :: string, tempo)
             else velocidadeBase
         velocidade = math.min(velocidade, (distancia - percorrido.Magnitude) / math.max(intervalo, 1 / 120))

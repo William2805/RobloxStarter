@@ -49,7 +49,7 @@ end
 
 local function montarIds()
     local janelas = Visual.BorraoMovimento.Janelas
-    for nome, id in Catalogo.StarterSword.Animacoes do
+    for nome, id in Catalogo.Animacoes do
         local lista = (janelas :: any)[nome]
         if lista then
             idsParaJanelas[id] = lista
