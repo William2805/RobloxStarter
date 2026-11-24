@@ -14,7 +14,8 @@ return congelar({
             PerfilDash = "Frente",
             Cortes = 5,
             Dano = 4,
-            IntervaloCortes = 0.2,
+            -- Ritmo da animação SequenciaOnda (131 quadros, marcadores a cada 0,26 s).
+            IntervaloCortes = 0.26,
             DuracaoStun = 1,
             RecuperacaoBloqueio = 1,
             RecuperacaoErro = 0.2,

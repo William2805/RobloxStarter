@@ -10,6 +10,7 @@ local UI = script.Parent.UI
 local ControladorCicloAmbiente = require(Controllers.ControladorCicloAmbiente)
 local ControladorVentoExterior = require(Controllers.ControladorVentoExterior)
 local ControladorGramaArticulada = require(Controllers.ControladorGramaArticulada)
+local BorraoMovimentoEspada = require(Controllers.BorraoMovimentoEspada)
 local PreparadorAnimacoes = require(Controllers.PreparadorAnimacoes)
 local HudController = require(UI.HudController)
 local PainelAprendizadoElemental = require(UI.PainelAprendizadoElemental)
@@ -33,6 +34,7 @@ local semRemotes: { { nome: string, iniciar: () -> () } } = {
     { nome = "CicloAmbiente", iniciar = ControladorCicloAmbiente.Iniciar },
     { nome = "VentoExterior", iniciar = ControladorVentoExterior.Iniciar },
     { nome = "GramaArticulada", iniciar = ControladorGramaArticulada.Iniciar },
+    { nome = "BorraoMovimentoEspada", iniciar = BorraoMovimentoEspada.Iniciar },
 }
 
 local function iniciarLista(lista: { { nome: string, iniciar: () -> () } })
