@@ -29,6 +29,33 @@ local function limpar(modelo: Model)
     end
 end
 
+-- Flash branco de carga maxima: sobe em 0,04 s e decai em 0,2 s (Highlight + luz).
+local function dispararFlash(registro: any)
+    local brilho: Highlight = registro.Brilho
+    local luz: PointLight = registro.Luz
+    brilho.FillTransparency = 0.6
+    brilho.OutlineTransparency = 0.6
+    brilho.Enabled = true
+    luz.Brightness = 2
+    local subida = TweenInfo.new(0.04, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local descida = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    local alvoSubida = { FillTransparency = 0, OutlineTransparency = 0 }
+    local alvoDescida = { FillTransparency = 1, OutlineTransparency = 1 }
+    local subir = Animacoes:Create(brilho, subida, alvoSubida)
+    local descer = Animacoes:Create(brilho, descida, alvoDescida)
+    local luzSobe = Animacoes:Create(luz, subida, { Brightness = 8 })
+    local luzDesce = Animacoes:Create(luz, descida, { Brightness = 0 })
+    subir.Completed:Once(function()
+        descer:Play()
+        luzDesce:Play()
+    end)
+    descer.Completed:Once(function()
+        brilho.Enabled = false
+    end)
+    subir:Play()
+    luzSobe:Play()
+end
+
 local function criarArco(quadro: CFrame, largura: number, altura: number, duracao: number?): Model
     local modelo = Instance.new("Model")
     modelo.Name = "CorteVentoLocal"
@@ -120,7 +147,35 @@ function Efeitos.Golpe(personagem: Model)
     end)
 end
 
-local ondas: { [number]: Model } = {}
+type DadosOnda = { Modelo: Model, Quadro: CFrame, Direcao: Vector3, Inicio: number }
+
+local ondas: { [number]: DadosOnda } = {}
+local conexaoOndas: RBXScriptConnection? = nil
+
+-- Um unico RenderStepped move todas as ondas; conecta com ondas ativas e desconecta ao esvaziar.
+local function iniciarLoopOndas()
+    if conexaoOndas then
+        return
+    end
+    conexaoOndas = Ciclo.RenderStepped:Connect(function()
+        local config = Catalogo.StarterSword.CorteVendaval
+        local agora = workspace:GetServerTimeNow()
+        for identificador, dadosOnda in ondas do
+            local onda = dadosOnda.Modelo
+            local distancia = (agora - dadosOnda.Inicio) * config.Velocidade
+            if not onda.Parent or distancia >= config.Alcance then
+                onda:Destroy()
+                ondas[identificador] = nil
+            else
+                onda:PivotTo(dadosOnda.Quadro + dadosOnda.Direcao * math.max(0, distancia))
+            end
+        end
+        if next(ondas) == nil and conexaoOndas then
+            conexaoOndas:Disconnect()
+            conexaoOndas = nil
+        end
+    end)
+end
 
 function Efeitos.Receber(dados: any)
     local personagem = dados.Personagem
@@ -132,9 +187,9 @@ function Efeitos.Receber(dados: any)
         return
     end
     if dados.Fase == "FimVendaval" then
-        local onda = ondas[identificador]
-        if onda then
-            onda:Destroy()
+        local dadosOnda = ondas[identificador]
+        if dadosOnda then
+            dadosOnda.Modelo:Destroy()
             ondas[identificador] = nil
         end
         return
@@ -146,21 +201,17 @@ function Efeitos.Receber(dados: any)
     if dados.Fase == "Vendaval" then
         local origem, direcao = dados.Dados.Origem, dados.Dados.Direcao
         local quadro = CFrame.lookAt(origem, origem + direcao)
-        local onda = criarVendaval(quadro)
-        ondas[identificador] = onda
-        local inicio = dados.Inicio
-        local conexao: RBXScriptConnection
-        conexao = Ciclo.RenderStepped:Connect(function()
-            local distancia = (workspace:GetServerTimeNow() - inicio)
-                * Catalogo.StarterSword.CorteVendaval.Velocidade
-            if not onda.Parent or distancia >= Catalogo.StarterSword.CorteVendaval.Alcance then
-                conexao:Disconnect()
-                onda:Destroy()
-                ondas[identificador] = nil
-                return
-            end
-            onda:PivotTo(quadro + direcao * math.max(0, distancia))
-        end)
+        local anterior = ondas[identificador]
+        if anterior then
+            anterior.Modelo:Destroy()
+        end
+        ondas[identificador] = {
+            Modelo = criarVendaval(quadro),
+            Quadro = quadro,
+            Direcao = direcao,
+            Inicio = dados.Inicio,
+        }
+        iniciarLoopOndas()
         return
     end
     if dados.Fase == "Corte" then
@@ -227,7 +278,7 @@ function Efeitos.Receber(dados: any)
     registros[personagem] = registro
 end
 
-Ciclo.RenderStepped:Connect(function()
+local conexaoRegistros: RBXScriptConnection? = Ciclo.RenderStepped:Connect(function()
     for personagem, registro in registros do
         if not personagem.Parent or not personagem:FindFirstChildOfClass("Tool") then
             limpar(personagem)
@@ -236,10 +287,19 @@ Ciclo.RenderStepped:Connect(function()
         if not registro.Brilho then
             continue
         end
-        local progresso = math.clamp((workspace:GetServerTimeNow() - registro.Inicio) / 2, 0, 1)
+        local progresso = math.clamp((workspace:GetServerTimeNow() - registro.Inicio)
+                / Catalogo.StarterSword.CorteRapido.TempoCarga,
+            0,
+            1
+        )
         Originais.Intensificar(registro.Estados, progresso)
-        registro.Brilho.Enabled = progresso >= 1
-        registro.Luz.Brightness = progresso * 2
+        if progresso >= 1 and not registro.Flash then
+            registro.Flash = true -- uma vez por carga
+            dispararFlash(registro)
+        end
+        if not registro.Flash then
+            registro.Luz.Brightness = progresso * 2
+        end
         if registro.Destaque and registro.Destaque.Parent then
             registro.Destaque.FillTransparency = registro.Preenchimento
                 + (0.3 - registro.Preenchimento) * progresso
@@ -250,5 +310,21 @@ Ciclo.RenderStepped:Connect(function()
         end
     end
 end)
+
+-- Desliga todos os loops de frame e remove as ondas ativas.
+function Efeitos.Parar()
+    if conexaoRegistros then
+        conexaoRegistros:Disconnect()
+        conexaoRegistros = nil
+    end
+    if conexaoOndas then
+        conexaoOndas:Disconnect()
+        conexaoOndas = nil
+    end
+    for identificador, dadosOnda in ondas do
+        dadosOnda.Modelo:Destroy()
+        ondas[identificador] = nil
+    end
+end
 
 return Efeitos

@@ -6,7 +6,7 @@ import xml.etree.ElementTree as xml
 
 esperados = {
     "AvancoOnda": (0.46, False, {}),
-    "SequenciaOnda": (1, False, {f"Corte{i}": i * 0.2 for i in range(1, 6)}),
+    "SequenciaOnda": (1.3, False, {f"Corte{i}": i * 0.26 for i in range(1, 6)}),
     "RecuperacaoOnda": (1, False, {}),
     "PreparacaoRapida": (0.8, True, {}),
     "DisparoRapido": (0.35, False, {"Avancar": 0, "Recuperar": 0.2}),

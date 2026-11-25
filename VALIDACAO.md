@@ -2,11 +2,11 @@
 
 ## Montagem de armas — 11 de outubro de 2026
 
-`Services/MontagemArmasService.MontarArma` substitui a classe `Entities/Sword` e retorna diretamente uma `Tool` sem Parent. `InventoryService` mantém registros de ferramenta e definição; entrega, reconciliação, consulta e limpeza continuam sob sua responsabilidade. O módulo antigo e a pasta vazia foram retirados após a migração dos consumidores. Não foram alterados os catálogos, modelos ou parâmetros de combate.
+`Services/MontagemArmasService.MontarArma` monta a arma e retorna diretamente uma `Tool` sem Parent. `InventoryService` mantém registros de ferramenta e definição; entrega, reconciliação, consulta e limpeza continuam sob sua responsabilidade. O módulo antigo de entidade de espada e a pasta vazia foram retirados após a migração dos consumidores. Não foram alterados os catálogos, modelos ou parâmetros de combate.
 
 Seis módulos passaram em **Edit**: `MontagemArmasServiceTest`, `InventoryServiceArmasTest`, `ServicoCargasTest`, `ServicoPedestaisTest`, `DataServiceTransferenciasTest` e `TransferenciasTesourosTest`. O Output foi conferido; os avisos de falha simulada pertencem aos cenários negativos dos testes de tesouros.
 
-O teste de montagem substitui `SwordEntityTest`: valida os presets atuais, uma cópia da definição com trilha habilitada, proprietário, tags, soldas, empunhadura, fallback de PrimaryPart, modelos inválidos e preservação do modelo original. A duração da trilha é comparada com tolerância numérica devido à precisão da propriedade Roblox. O teste de inventário usa cópias dos serviços e um jogador simulado para conferir reconciliação idempotente, remoção de duplicatas, troca de nível, reconstrução de ferramenta removida, consulta autoritativa e limpeza repetida.
+O teste de montagem valida os presets atuais, uma cópia da definição com trilha habilitada, proprietário, tags, soldas, empunhadura, fallback de PrimaryPart, modelos inválidos e preservação do modelo original. A duração da trilha é comparada com tolerância numérica devido à precisão da propriedade Roblox. O teste de inventário usa cópias dos serviços e um jogador simulado para conferir reconciliação idempotente, remoção de duplicatas, troca de nível, reconstrução de ferramenta removida, consulta autoritativa e limpeza repetida.
 
 Não foram executados Play, compilação ou publicação. O teste integrado permanece desativado. A rodada foi restrita aos módulos relacionados à mudança; as demais divergências de presets e assets registradas abaixo não foram reavaliadas. Os resultados anteriores permanecem como histórico.
 
@@ -14,11 +14,11 @@ Data: 7 de outubro de 2026.
 
 ## Refatoração dos serviços de tesouros — validação atual
 
-Implementados `Services/ServicoCargas`, `Services/ServicoPedestais`, `Services/VisualizadorTesouros` e `Shared/Data/TransferenciasTesouros`. Bootstrap, combate, inimigos e IntegrationRunner usam os novos módulos. O antigo TreasureService foi removido porque suas responsabilidades foram integralmente transferidas; não há fachada ou alias de compatibilidade.
+Implementados `Services/ServicoCargas`, `Services/ServicoPedestais`, `Services/VisualizadorTesouros` e `Shared/Data/TransferenciasTesouros`. Bootstrap, combate, inimigos e IntegrationRunner usam os novos módulos. Não há fachada ou alias de compatibilidade.
 
-Os módulos e consumidores foram atualizados no Data Model em **Edit**. A busca nos scripts ativos não encontrou referências ao módulo antigo, que também não existe mais no repositório. O bootstrap cliente mantém `RunContext=Client`, e o IntegrationRunner permanece com `ENABLED=false`.
+Os módulos e consumidores foram atualizados no Data Model em **Edit**. A busca nos scripts ativos não encontrou referências ao módulo antigo. O bootstrap cliente mantém `RunContext=Client`, e o IntegrationRunner permanece com `ENABLED=false`.
 
-Foram executados **23 módulos de teste em Edit: 19 aprovados e 4 reprovados**. Os quatro reprovados são as divergências preexistentes de SwordEntityTest, WeaponDefinitionsTest, StoneGuardianBlueStyleTest e StoneBruteAnimationRigTest descritas abaixo. HubLayoutTest não foi executado nesta rodada, pois depende do bootstrap da partida e da zona criada durante a inicialização.
+Foram executados **23 módulos de teste em Edit: 19 aprovados e 4 reprovados**. Os quatro reprovados são as divergências preexistentes de WeaponDefinitionsTest, StoneGuardianBlueStyleTest e StoneBruteAnimationRigTest descritas abaixo, mais um teste de entidade de espada que já foi removido do projeto. HubLayoutTest não foi executado nesta rodada, pois depende do bootstrap da partida e da zona criada durante a inicialização.
 
 Os quatro novos módulos passaram:
 
@@ -46,21 +46,20 @@ As verificações de compilação e a execução anterior de Play nas seções s
 
 ## Resultado da execução anterior no Studio
 
-Antes da orientação para deixar o Play com o usuário, o runner registrou **15 testes aprovados e 5 falhas**. LootRollerTest e DefinitionCatalogTest passaram; servidor e cliente inicializaram. Esses resultados são anteriores aos últimos ajustes e não representam uma nova execução.
+Antes da orientação para deixar o Play com o usuário, o runner registrou **15 testes aprovados e 5 falhas**. LootRollerTest e DefinitionCatalogTest passaram; servidor e cliente inicializaram. Uma das cinco falhas era de um teste de entidade de espada que já foi removido do projeto e por isso não consta na tabela. Esses resultados são anteriores aos últimos ajustes e não representam uma nova execução.
 
 | Teste | Evidência e situação |
 |---|---|
-| SwordEntityTest | Exige SwordTrail, mas a definição atual da espada aprimorada tem TrailEnabled=false. O preset foi preservado. |
 | WeaponDefinitionsTest | Exige rotação de +90° em X, enquanto a definição atual usa +90° em Y. O preset foi preservado. |
 | StoneGuardianBlueStyleTest | Exige ChestGemRecess dentro do estilo do StoneBrute; o objeto não está presente no template inspecionado em Edit. |
 | StoneBruteAnimationRigTest | Exige quatro sequências no contêiner referenciado por AnimSaves; esse contêiner está vazio na inspeção em Edit. |
 | HubLayoutTest | A zona de extração não existe na cena em Edit e pode ser criada pelo bootstrap. O teste foi ajustado para aguardar RUM_Ready por até 15 segundos, evitando verificar as tags antes da inicialização. A correção ainda não foi executada em Play. |
 
-Os presets e assets relacionados às quatro primeiras falhas não foram modificados para fazer os testes passarem. O ciclo integrado completo, a correção do teste do hub e a verificação visual dos controles continuam pendentes de execução no Studio.
+Os presets e assets relacionados às falhas listadas acima não foram modificados para fazer os testes passarem. O ciclo integrado completo, a correção do teste do hub e a verificação visual dos controles continuam pendentes de execução no Studio.
 
 ## Como verificar no Studio
 
 1. Confirme a sincronização: Shared.Config deve ser Folder, as regras devem estar em Combat/Loot/Data e ClientBootstrap deve manter RunContext=Client.
-2. Inicie Play e confira o resumo `[RUM Test]` no Output. As quatro divergências de presets/assets acima ainda podem aparecer.
+2. Inicie Play e confira o resumo `[RUM Test]` no Output. As divergências de presets/assets acima ainda podem aparecer.
 3. Para executar o teste integrado em uma sessão de desenvolvimento, habilite temporariamente o marcador ENABLED do IntegrationRunner. Ele movimenta o jogador e consome os itens usados na validação; execute com o perfil de memória do Studio.
 4. Confira `[RUM Integration]` e restaure ENABLED=false após a validação. Não habilite esse teste em produção.

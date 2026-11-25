@@ -18,7 +18,12 @@ local personagemAtual: Model? = nil
 local geracaoAtual = 0
 
 function AnimadorAtaques.Parar()
-    MiraAtaque.Parar()
+    -- Durante uma habilidade de espada a mira pertence ao ControladorHabilidadesEspadas
+    -- (giro da Carga do X); o WeaponController chama Parar ao receber HabilidadeEspadaAtiva.
+    local jogador = game:GetService("Players").LocalPlayer
+    if not (jogador and jogador:GetAttribute("HabilidadeEspadaAtiva")) then
+        MiraAtaque.Parar()
+    end
     ocupadoAte = -math.huge
     solicitacaoAtual = nil
     personagemAtual = nil

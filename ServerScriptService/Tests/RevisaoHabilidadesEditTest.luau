@@ -1,7 +1,10 @@
 --!strict
 
 return function(dependencias: any?)
-    assert(not game:GetService("RunService"):IsRunning(), "Teste somente em Edit")
+    -- Teste exclusivo de Edit: em Play retorna sem executar (mesmo padrao de BonecoTreinoEditTest).
+    if game:GetService("RunService"):IsRunning() then
+        return
+    end
     local armazenamento = game.ReplicatedStorage
     local Regras = if dependencias
         then dependencias.Regras

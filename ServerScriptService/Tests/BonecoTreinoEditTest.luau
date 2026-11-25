@@ -93,11 +93,14 @@ return function()
             "Dummy aceita dano na zona segura"
         )
         assert(humanoide.Health == 990 and modelo:GetAttribute("Atordoado"))
-        task.wait(0.3)
+        -- Duracao vem da configuracao real: o 2o golpe chega em 0.3 d e renova o stun ate 1.3 d.
+        local duracaoStun: number =
+            require(game:GetService("ReplicatedStorage").Shared.Config.ConfiguracaoImpactos).DuracaoStun
+        task.wait(duracaoStun * 0.3)
         assert(combate:ResolverImpacto(origem, modelo, { Dano = 10, Alcance = 8 }))
-        task.wait(0.3)
+        task.wait(duracaoStun * 0.85)
         assert(modelo:GetAttribute("Atordoado"), "Stun renovado")
-        task.wait(0.25)
+        task.wait(duracaoStun * 0.3)
         assert(not modelo:GetAttribute("Atordoado") and humanoide.Health == 980)
         combate:DefinirBloqueio(modelo, false)
         combate:DefinirBloqueio(modelo, true)

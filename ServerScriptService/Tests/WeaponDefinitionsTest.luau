@@ -80,8 +80,8 @@ return function()
         "somente o finisher deve aplicar knockback"
     )
     assert(
-        starter and referenciaisProximos(starter.VisualOffset, CFrame.Angles(math.rad(90), 0, 0)),
-        "Espada Inicial precisa usar +90° em X"
+        starter and referenciaisProximos(starter.VisualOffset, CFrame.Angles(0, math.rad(90), 0)),
+        "Espada Inicial precisa usar +90° em Y (preset preservado, ver VALIDACAO.md)"
     )
     assert(
         upgraded

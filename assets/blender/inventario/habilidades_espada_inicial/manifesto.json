@@ -7,14 +7,14 @@
   },
   {
     "nome": "SequenciaOnda",
-    "duracao": 1.0,
-    "quadros": 101,
+    "duracao": 1.3,
+    "quadros": 131,
     "marcadores": {
-      "21": "Corte1",
-      "41": "Corte2",
-      "61": "Corte3",
-      "81": "Corte4",
-      "101": "Corte5"
+      "27": "Corte1",
+      "53": "Corte2",
+      "79": "Corte3",
+      "105": "Corte4",
+      "131": "Corte5"
     }
   },
   {

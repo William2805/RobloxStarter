@@ -7,6 +7,15 @@ local execucao = game:GetService("RunService")
 
 local ControladorGramaArticulada = {}
 local iniciado = false
+local conexoes: { RBXScriptConnection } = {}
+
+function ControladorGramaArticulada.Parar()
+    for _, conexao in conexoes do
+        conexao:Disconnect()
+    end
+    table.clear(conexoes)
+    iniciado = false
+end
 
 function ControladorGramaArticulada.Iniciar()
     if iniciado then
@@ -69,15 +78,21 @@ function ControladorGramaArticulada.Iniciar()
     for _, objeto in etiquetas:GetTagged("GramaArticuladaExterior") do
         registrar(objeto)
     end
-    etiquetas:GetInstanceAddedSignal("GramaArticuladaExterior"):Connect(registrar)
-    etiquetas:GetInstanceRemovedSignal("GramaArticuladaExterior"):Connect(function(objeto)
-        tapetes[objeto :: Model] = nil
-        ativos[objeto :: Model] = nil
-    end)
+    table.insert(
+        conexoes,
+        etiquetas:GetInstanceAddedSignal("GramaArticuladaExterior"):Connect(registrar)
+    )
+    table.insert(
+        conexoes,
+        etiquetas:GetInstanceRemovedSignal("GramaArticuladaExterior"):Connect(function(objeto)
+            tapetes[objeto :: Model] = nil
+            ativos[objeto :: Model] = nil
+        end)
+    )
     local acumulado = 0
     local intervaloSelecao = 0
     local colisoes: { Vector3 } = {}
-    execucao.Heartbeat:Connect(function(intervalo)
+    table.insert(conexoes, execucao.Heartbeat:Connect(function(intervalo)
         acumulado += intervalo
         intervaloSelecao += intervalo
         if acumulado < 1 / 25 then
@@ -166,7 +181,7 @@ function ControladorGramaArticulada.Iniciar()
                     registro.osso.Transform:Lerp(registro.repouso * alvo, suavizacao)
             end
         end
-    end)
+    end))
 end
 
 return ControladorGramaArticulada

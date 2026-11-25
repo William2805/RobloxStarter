@@ -10,6 +10,9 @@ export type Configuracao = {
     LoadAttempts: number,
     LoadRetrySeconds: number,
     MaxOfflineSeconds: number,
+    SaveAttempts: number,
+    SaveRetryBaseSeconds: number,
+    AutosaveSpreadSeconds: number,
 }
 
 local config: Configuracao = {
@@ -20,6 +23,11 @@ local config: Configuracao = {
     LoadAttempts = 3,
     LoadRetrySeconds = 2,
     MaxOfflineSeconds = 30 * 24 * 60 * 60,
+    -- Tentativas de UpdateAsync no save; espera = base * 2^(tentativa-1).
+    SaveAttempts = 4,
+    SaveRetryBaseSeconds = 1,
+    -- Janela em que os saves do autosave são espalhados.
+    AutosaveSpreadSeconds = 10,
 }
 
 return congelarProfundamente(config)

@@ -68,6 +68,7 @@ return function()
             end,
         }
         ambiente.Tremores = 0
+        ambiente.EfeitosEspada = { Golpe = function() end }
         ambiente.Tremor = {
             Disparar = function()
                 ambiente.Tremores += 1
@@ -125,7 +126,7 @@ return function()
         end
         local fonte =
             game:GetService("ReplicatedStorage").Client.Controllers.ControladorEfeitosCombate.Source
-        for _, nome in { "Jogadores", "Mundo", "Ciclo", "Detritos", "Tremor" } do
+        for _, nome in { "Jogadores", "Mundo", "Ciclo", "Detritos", "Tremor", "EfeitosEspada" } do
             fonte = fonte:gsub(
                 "local " .. nome .. " = [^\n]+",
                 "local " .. nome .. " = ambiente." .. nome

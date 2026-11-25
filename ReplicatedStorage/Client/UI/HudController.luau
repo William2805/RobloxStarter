@@ -131,6 +131,11 @@ function Controlador.Iniciar(jogador: Player)
         atualizar()
     end
 
+    -- Cache do ultimo valor escrito: evita reescrever Size/Position a cada frame sem mudanca.
+    local ultimaAltura: number? = nil
+    local ultimaPosicaoX: number? = nil
+    local ultimaPosicaoY: number? = nil
+
     table.insert(conexoes, jogador:GetAttributeChangedSignal("Cash"):Connect(atualizarDinheiro))
     table.insert(conexoes, jogador.CharacterAdded:Connect(vincular))
     table.insert(
@@ -158,14 +163,20 @@ function Controlador.Iniciar(jogador: Player)
             local topo = camera:WorldToScreenPoint(referencia + Vector3.new(0, 1.3, 0))
             local base = camera:WorldToScreenPoint(referencia - Vector3.new(0, 1.3, 0))
             local altura = math.clamp(math.abs(base.Y - topo.Y), 44, 110)
-            vida.Size = UDim2.fromOffset(54, altura + 28)
-            trilho.Size = UDim2.fromOffset(14, altura)
-            nomeVida.Position = UDim2.fromOffset(0, altura + 1)
-            valor.Position = UDim2.fromOffset(-8, altura + 14)
-            vida.Visible = visivel
+            if altura ~= ultimaAltura then
+                ultimaAltura = altura
+                vida.Size = UDim2.fromOffset(54, altura + 28)
+                trilho.Size = UDim2.fromOffset(14, altura)
+                nomeVida.Position = UDim2.fromOffset(0, altura + 1)
+                valor.Position = UDim2.fromOffset(-8, altura + 14)
+            end
+            local deveExibir = visivel
                 and not primeiraPessoa
                 and not jogador:GetAttribute("InventarioAberto")
-            if not vida.Visible then
+            if vida.Visible ~= deveExibir then
+                vida.Visible = deveExibir
+            end
+            if not deveExibir then
                 return
             end
             local tamanho = interface.AbsoluteSize
@@ -173,14 +184,18 @@ function Controlador.Iniciar(jogador: Player)
             local margem = math.clamp(math.abs(centroCorpo.X - lado.X), 48, 220)
             -- WorldToScreenPoint inclui o inset superior; a ScreenGui já desconta esse espaço.
             local inset = game:GetService("GuiService"):GetGuiInset()
-            vida.Position = UDim2.fromOffset(
-                math.clamp(centroCorpo.X - margem - inset.X, 30, math.max(30, tamanho.X - 30)),
-                math.clamp(
-                    centro.Y - inset.Y - altura / 2,
-                    12,
-                    math.max(12, tamanho.Y - altura - 36)
-                )
+            local posicaoX =
+                math.clamp(centroCorpo.X - margem - inset.X, 30, math.max(30, tamanho.X - 30))
+            local posicaoY = math.clamp(
+                centro.Y - inset.Y - altura / 2,
+                12,
+                math.max(12, tamanho.Y - altura - 36)
             )
+            if posicaoX ~= ultimaPosicaoX or posicaoY ~= ultimaPosicaoY then
+                ultimaPosicaoX = posicaoX
+                ultimaPosicaoY = posicaoY
+                vida.Position = UDim2.fromOffset(posicaoX, posicaoY)
+            end
         end)
     )
     table.insert(

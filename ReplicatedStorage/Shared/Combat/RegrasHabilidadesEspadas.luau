@@ -14,6 +14,19 @@ function Regras.QuadrosAvanco(anterior: Vector3, atual: Vector3, frente: Vector3
     return quadros
 end
 
+-- Destino do alvo capturado: a `distancia` studs a frente do atacante, na altura do alvo e virado para o atacante.
+function Regras.DestinoCaptura(
+    quadroAtacante: CFrame,
+    posicaoAlvo: Vector3,
+    distancia: number
+): CFrame
+    local frente = quadroAtacante.LookVector * Vector3.new(1, 0, 1)
+    frente = if frente.Magnitude > 0.001 then frente.Unit else Vector3.new(0, 0, -1)
+    local base = quadroAtacante.Position
+    local ponto = Vector3.new(base.X, posicaoAlvo.Y, base.Z) + frente * distancia
+    return CFrame.lookAt(ponto, ponto - frente)
+end
+
 function Regras.ProgressoCarga(agora: number, inicio: number, duracao: number): number
     return math.clamp((agora - inicio) / duracao, 0, 1)
 end

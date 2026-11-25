@@ -23,13 +23,32 @@ local ProfileSchema = require(Shared.Data.ProfileSchema)
 local TreasureEconomy = require(Shared.Loot.TreasureEconomy)
 local Types = require(Shared.Types)
 local TransferenciasTesouros = require(Shared.Data.TransferenciasTesouros)
+local WeaponDefinitions = require(Shared.Definitions.WeaponDefinitions)
 
 local DataService = {}
 local profiles: { [Player]: any } = {}
 local saving: { [Player]: boolean } = {}
+local savingDone: { [Player]: BindableEvent } = {}
 local transient: { [Player]: { OfflineEarned: number } } = {}
-local store = DataStoreService:GetDataStore(DataConfig.StorePrefix .. EnvironmentConfig.Environment)
+-- O DataStore real só é obtido sob demanda; testes injetam um store falso via Inicializar({ Store = ... }).
+local store: any = nil
 local useDataStore = not RunService:IsStudio()
+local esperar: (number) -> any = task.wait
+
+local function obterStore(): any
+    if not store then
+        store = DataStoreService:GetDataStore(
+            DataConfig.StorePrefix .. EnvironmentConfig.Environment
+        )
+    end
+    return store
+end
+
+export type OpcoesDataService = {
+    Store: any?, -- objeto com UpdateAsync(key, transformFn); implica UsarDataStore = true
+    UsarDataStore: boolean?, -- força o caminho de persistência (útil em Studio)
+    Esperar: ((segundos: number) -> any)?, -- substitui task.wait nos backoffs de retry
+}
 
 -- Produz uma cópia independente de tabelas aninhadas para que perfis padrão e dados em memória não compartilhem referências mutáveis.
 local function copiarProfundamente(value: any): any
@@ -70,7 +89,20 @@ local function atualizarAtributos(player: Player, profile: any)
 end
 
 -- Abre o DataStore configurado e prepara o serviço para carregar e persistir perfis de jogadores.
-function DataService:Inicializar()
+-- Sem argumentos o comportamento é o de produção. `opcoes` existe para testes (ver OpcoesDataService).
+function DataService:Inicializar(opcoes: OpcoesDataService?)
+    if opcoes then
+        if opcoes.Store ~= nil then
+            store = opcoes.Store
+            useDataStore = true
+        end
+        if opcoes.UsarDataStore ~= nil then
+            useDataStore = opcoes.UsarDataStore
+        end
+        if opcoes.Esperar then
+            esperar = opcoes.Esperar
+        end
+    end
     game:SetAttribute("RUM_DataMode", if useDataStore then "DataStore" else "StudioMemory")
 end
 
@@ -86,10 +118,11 @@ function DataService:Carregar(player: Player): (boolean, string?)
         return true
     end
     local key = "Player_" .. player.UserId
+    local armazenamento = obterStore()
     for attempt = 1, DataConfig.LoadAttempts do
         local acquired, offlineEarned, loadedProfile = false, 0, nil
         local success, errorMessage = pcall(function()
-            store:UpdateAsync(key, function(raw)
+            armazenamento:UpdateAsync(key, function(raw)
                 local profile = ProfileSchema.sanitizar(raw, now)
                 if
                     profile.Session.JobId ~= ""
@@ -119,7 +152,7 @@ function DataService:Carregar(player: Player): (boolean, string?)
             return true
         end
         if attempt < DataConfig.LoadAttempts then
-            task.wait(DataConfig.LoadRetrySeconds)
+            esperar(DataConfig.LoadRetrySeconds)
         else
             return false, tostring(errorMessage or "sessão de dados ocupada")
         end
@@ -365,8 +398,7 @@ end
 
 function DataService:SelecionarEspada(jogador: Player, identificador: string): boolean
     local perfil = profiles[jogador]
-    local definicao =
-        require(ReplicatedStorage.Shared.Definitions.WeaponDefinitions).ObterPorId(identificador)
+    local definicao = WeaponDefinitions.ObterPorId(identificador)
     if not perfil or not definicao or not perfil.Equipment.EspadasDesbloqueadas[identificador] then
         return false
     end
@@ -382,21 +414,36 @@ function DataService:Salvar(player: Player, releaseSession: boolean?): boolean
     if not profile then
         return true
     end
+    -- Fila por jogador: espera o save em andamento terminar sem polling por frame.
     while saving[player] do
-        task.wait()
+        local evento = savingDone[player]
+        if not evento then
+            break
+        end
+        evento.Event:Wait()
     end
-    saving[player] = true
-    local now = os.time()
-    profile.LastAccruedAt = now
-    profile.OfflineRateSnapshot = calcularTaxaRenda(profile)
-    profile.Session = if releaseSession
-        then { JobId = "", LeaseUntil = 0 }
-        else { JobId = game.JobId, LeaseUntil = now + DataConfig.SessionLeaseSeconds }
+    -- O perfil pode ter sido liberado enquanto esperávamos.
+    if profiles[player] ~= profile then
+        return true
+    end
+    local conclusao = Instance.new("BindableEvent")
+    saving[player], savingDone[player] = true, conclusao
     local success = true
-    if useDataStore then
+    local maxTentativas = math.max(1, DataConfig.SaveAttempts)
+    for tentativa = 1, maxTentativas do
+        local now = os.time()
+        profile.LastAccruedAt = now
+        profile.OfflineRateSnapshot = calcularTaxaRenda(profile)
+        profile.Session = if releaseSession
+            then { JobId = "", LeaseUntil = 0 }
+            else { JobId = game.JobId, LeaseUntil = now + DataConfig.SessionLeaseSeconds }
+        if not useDataStore then
+            success = true
+            break
+        end
         local snapshot, key, wrote = copiarProfundamente(profile), "Player_" .. player.UserId, false
-        local callSuccess = pcall(function()
-            store:UpdateAsync(key, function(raw)
+        local callSuccess, erro = pcall(function()
+            obterStore():UpdateAsync(key, function(raw)
                 local existing = ProfileSchema.sanitizar(raw, now)
                 if
                     existing.Session.JobId ~= ""
@@ -410,18 +457,37 @@ function DataService:Salvar(player: Player, releaseSession: boolean?): boolean
             end)
         end)
         success = callSuccess and wrote
-        if not success then
-            warn(`[RUM] Save recusado ou falhou para UserId {player.UserId}`)
+        if success then
+            break
+        end
+        if callSuccess then
+            -- Sessão pertence a outro servidor: repetir não resolve.
+            warn(`[RUM] Save recusado (sessão de outro servidor) para UserId {player.UserId}`)
+            break
+        end
+        warn(
+            `[RUM] Save falhou ({tentativa}/{maxTentativas}) para UserId {player.UserId}: {tostring(erro)}`
+        )
+        if tentativa < maxTentativas then
+            esperar(DataConfig.SaveRetryBaseSeconds * 2 ^ (tentativa - 1))
         end
     end
-    saving[player] = nil
+    saving[player], savingDone[player] = nil, nil
+    conclusao:Fire()
+    conclusao:Destroy()
     return success
 end
 
 -- Salva o perfil e encerra sua posse pela sessão atual quando o jogador deixa o servidor.
+-- O perfil só sai da memória após save bem-sucedido; do contrário permanece para nova tentativa no BindToClose.
 function DataService:Liberar(player: Player)
-    self:Salvar(player, true)
-    profiles[player], transient[player], saving[player] = nil, nil, nil
+    if not self:Salvar(player, true) then
+        warn(
+            `[RUM] Perfil de UserId {player.UserId} mantido em memória; nova tentativa no encerramento`
+        )
+        return
+    end
+    profiles[player], transient[player] = nil, nil
 end
 
 -- Lista somente jogadores que já possuem perfil carregado, usada por salvamentos periódicos e encerramento do servidor.
@@ -436,17 +502,32 @@ end
 -- Persiste e libera todos os perfis ativos durante o fechamento do servidor.
 function DataService:SalvarTodosEFechar()
     local remaining, finished = 0, Instance.new("BindableEvent")
+    local pendentes: { [Player]: boolean } = {}
     for player in profiles do
         remaining += 1
+        pendentes[player] = true
         task.spawn(function()
-            self:Salvar(player, true)
+            if self:Salvar(player, true) then
+                pendentes[player] = nil
+            end
             remaining -= 1
             finished:Fire()
         end)
     end
+    -- Desperta a espera ao estourar o prazo para não depender de outro save terminar.
     local deadline = os.clock() + 25
+    task.delay(25, function()
+        finished:Fire()
+    end)
     while remaining > 0 and os.clock() < deadline do
         finished.Event:Wait()
+    end
+    local naoSalvos = {}
+    for player in pendentes do
+        table.insert(naoSalvos, player.UserId)
+    end
+    if #naoSalvos > 0 then
+        warn(`[RUM] BindToClose: perfis NÃO salvos (UserIds): {table.concat(naoSalvos, ", ")}`)
     end
     finished:Destroy()
 end

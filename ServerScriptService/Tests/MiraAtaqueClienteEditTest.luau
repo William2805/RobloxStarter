@@ -55,6 +55,8 @@ return function()
             end,
         }
         local fonte = game.ReplicatedStorage.Client.Controllers.ControladorMiraAtaque.Source
+        -- "local Remoto" ocupa varias linhas no modulo; troca o bloco inteiro antes do loop.
+        fonte = fonte:gsub("local Remoto = %(.-%) :: RemoteEvent%?", "local Remoto = ambiente.Remoto")
         for _, nome in { "Ciclo", "Mundo", "Jogadores", "Remoto" } do
             fonte = fonte:gsub(
                 "local " .. nome .. " = [^\n]+",

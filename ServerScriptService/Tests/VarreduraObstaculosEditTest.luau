@@ -1,6 +1,10 @@
 --!strict
 
 return function()
+    -- Le o Source do CombatService: exclusivo de Edit (em Play, Source e bloqueado).
+    if game:GetService("RunService"):IsRunning() then
+        return
+    end
     local pasta = Instance.new("Folder")
     pasta.Parent = game.ServerStorage
     local alvos: { Model } = {}

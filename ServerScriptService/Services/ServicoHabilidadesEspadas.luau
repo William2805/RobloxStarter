@@ -12,16 +12,25 @@ local Regras = require(Armazenamento.Shared.Combat.RegrasHabilidadesEspadas)
 local RegrasCombate = require(Armazenamento.Shared.Combat.CombatRules)
 local RegrasImpacto = require(Armazenamento.Shared.Combat.RegrasImpacto)
 local Hitboxes = require(script.Parent.ServicoHitboxes)
+local Grupos = require(script.Parent.ServicoGruposColisao)
 local Cache = require(Armazenamento.Shared.Utils.CacheAnimacoes)
-local ImpulsoHorizontal = require(Armazenamento.Shared.Utils.ImpulsoHorizontal)
+local ValidarSolicitacao = require(Armazenamento.Shared.Utils.ValidarSolicitacao)
 local RegrasDash = require(Armazenamento.Shared.Combat.RegrasDash)
-local ConfiguracaoDash = require(Armazenamento.Shared.Config.ConfiguracaoDash)
 
 local Servico = {}
 local sessoes: { [Player]: any } = {}
 local capturas: { [Model]: any } = {}
 local recargas: { [Player]: { [string]: number } } = {}
 local ultimasSolicitacoes: { [Player]: number } = {}
+-- Folga de latência/replicação do avanço simulado pelo cliente.
+local TOLERANCIA_LATENCIA = 0.15
+local MARGEM_VELOCIDADE = 1.35
+local FOLGA_DESLOCAMENTO = 3
+local TEMPO_SEGURANCA_AVANCO = 0.35
+local TEMPO_MAXIMO_AVANCO = 1.5
+local MARGEM_FIM_DISTANCIA = 0.5
+local VELOCIDADE_PARADO = 1
+local TEMPO_PARADO = 0.12
 local proximoIdentificador = 0
 local combate: any
 local inventario: any
@@ -89,10 +98,12 @@ local function iniciarRecarga(sessao: any)
     sessao.Jogador:SetAttribute("Recarga" .. sessao.Habilidade, prazo)
 end
 
-local function liberarFisica(registro: any)
-    if not registro then
-        return
-    end
+-- Devoluções de posse de rede em espera, por raiz. Evita que o cliente retome a posição que
+-- simulava antes da parada (salto visível): o servidor segura a posse por uma janela curta.
+local JANELA_DEVOLUCAO = 0.2
+local devolucoes: { [BasePart]: any } = {}
+
+local function restaurarPosse(registro: any)
     if registro.Raiz.Parent then
         pcall(function()
             if registro.Automatica then
@@ -104,7 +115,41 @@ local function liberarFisica(registro: any)
     end
 end
 
+local function liberarFisica(registro: any)
+    if not registro then
+        return
+    end
+    local raiz: BasePart = registro.Raiz
+    if not raiz.Parent then
+        return
+    end
+    pcall(function()
+        raiz:SetNetworkOwner(nil)
+        local velocidade = raiz.AssemblyLinearVelocity
+        raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
+    end)
+    local pendente = { Registro = registro }
+    devolucoes[raiz] = pendente
+    task.delay(JANELA_DEVOLUCAO, function()
+        -- Cancelada se outra habilidade reassumiu a física nesse intervalo.
+        if devolucoes[raiz] ~= pendente then
+            return
+        end
+        devolucoes[raiz] = nil
+        restaurarPosse(registro)
+    end)
+end
+
 local function assumirFisica(raiz: BasePart): any
+    local pendente = devolucoes[raiz]
+    if pendente then
+        -- Reaproveita o registro original: o estado atual (dono nil) não é o de origem.
+        devolucoes[raiz] = nil
+        pcall(function()
+            raiz:SetNetworkOwner(nil)
+        end)
+        return pendente.Registro
+    end
     local registro = { Raiz = raiz, Automatica = true, Proprietario = nil }
     pcall(function()
         registro.Automatica = raiz:GetNetworkOwnershipAuto()
@@ -115,14 +160,6 @@ local function assumirFisica(raiz: BasePart): any
 end
 
 local function pararAvanco(sessao: any)
-    if sessao.Impulso then
-        sessao.Impulso:Destroy()
-        sessao.Impulso = nil
-    end
-    if sessao.ApoioImpulso then
-        sessao.ApoioImpulso:Destroy()
-        sessao.ApoioImpulso = nil
-    end
     if sessao.Deslocamento then
         sessao.Deslocamento:Disconnect()
         sessao.Deslocamento = nil
@@ -131,10 +168,11 @@ local function pararAvanco(sessao: any)
         sessao.Hitbox.Encerrar()
         sessao.Hitbox = nil
     end
-    if sessao.Raiz.Parent then
-        local velocidade = sessao.Raiz.AssemblyLinearVelocity
-        sessao.Raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
+    if sessao.GrupoAvanco then
+        sessao.GrupoAvanco = nil
+        Grupos.Restaurar(sessao.Personagem)
     end
+    -- O atacante é simulado pelo cliente dono: o servidor não mexe na posse nem na velocidade.
 end
 
 local function liberarCaptura(sessao: any)
@@ -164,7 +202,6 @@ function Servico.Encerrar(jogador: Player, interrompido: boolean?)
     if sessao.Trilha then
         sessao.Trilha:Stop(0.08)
     end
-    liberarFisica(sessao.Fisica)
     sessao.Humanoide.AutoRotate = sessao.RotacaoAnterior
     definirAtributo(sessao.Personagem, "HabilidadeEspadaAtiva", nil)
     definirAtributo(sessao.Personagem, "FaseHabilidadeEspada", nil)
@@ -181,10 +218,10 @@ local function vigente(sessao: any): boolean
         and (sessao.Ferramenta.Parent == sessao.Personagem or sessao.Bloqueado == true)
 end
 
-local function fase(sessao: any, nome: string)
+local function fase(sessao: any, nome: string, dados: any?)
     sessao.Fase = nome
     definirAtributo(sessao.Personagem, "FaseHabilidadeEspada", nome)
-    emitir(sessao, nome)
+    emitir(sessao, nome, dados)
 end
 
 local function recuperar(sessao: any, duracao: number, bloqueado: boolean?)
@@ -276,6 +313,22 @@ local function causarDano(sessao: any, alvo: Model, dano: number, extras: any?):
     return combate:ResolverImpacto(sessao.Personagem, alvo, impacto)
 end
 
+local function personagens(): { Instance }
+    local lista: { Instance } = {}
+    for _, jogador in Jogadores:GetPlayers() do
+        if jogador.Character then
+            table.insert(lista, jogador.Character)
+        end
+    end
+    for _, modelo in Colecao:GetTagged("Enemy") do
+        table.insert(lista, modelo)
+    end
+    for _, modelo in combate:ObterBonecosRegistrados() do
+        table.insert(lista, modelo)
+    end
+    return lista
+end
+
 local function capturar(sessao: any, alvo: Model): boolean
     if not alvoValido(sessao, alvo) or capturas[alvo] or alvo:GetAttribute("AgarradoElemental") then
         return false
@@ -289,7 +342,33 @@ local function capturar(sessao: any, alvo: Model): boolean
     sessao.Alvo = alvo
     capturas[alvo] = sessao
     definirAtributo(alvo, "CapturadoHabilidade", true)
-    sessao.FisicaAlvo = assumirFisica(obterRaiz(alvo) :: BasePart)
+    local raizAlvo = obterRaiz(alvo) :: BasePart
+    sessao.FisicaAlvo = assumirFisica(raizAlvo)
+    -- Puxa o alvo para a frente do atacante, limitado por paredes do mapa.
+    local destino = Regras.DestinoCaptura(
+        sessao.Raiz.CFrame,
+        raizAlvo.Position,
+        sessao.Configuracao.DistanciaCaptura
+    )
+    local inicioRaio = Vector3.new(
+        sessao.Raiz.Position.X,
+        destino.Position.Y,
+        sessao.Raiz.Position.Z
+    )
+    local parametros = RaycastParams.new()
+    parametros.FilterType = Enum.RaycastFilterType.Exclude
+    parametros.FilterDescendantsInstances = personagens()
+    parametros.RespectCanCollide = true
+    local trecho = destino.Position - inicioRaio
+    local parede = workspace:Raycast(inicioRaio, trecho, parametros)
+    if parede then
+        local recuo = math.max(0, parede.Distance - 0.5)
+        local ponto = inicioRaio + trecho.Unit * recuo
+        destino = CFrame.lookAt(ponto, ponto - destino.LookVector)
+    end
+    sessao.DestinoCaptura = destino
+    sessao.OrigemPuxao = raizAlvo.CFrame
+    sessao.InicioPuxao = os.clock()
     fase(sessao, "Sequencia")
     animar(
         sessao,
@@ -325,27 +404,25 @@ local function capturar(sessao: any, alvo: Model): boolean
     return true
 end
 
-local function personagens(): { Instance }
-    local lista: { Instance } = {}
-    for _, jogador in Jogadores:GetPlayers() do
-        if jogador.Character then
-            table.insert(lista, jogador.Character)
-        end
-    end
-    for _, modelo in Colecao:GetTagged("Enemy") do
-        table.insert(lista, modelo)
-    end
-    for _, modelo in combate:ObterBonecosRegistrados() do
-        table.insert(lista, modelo)
-    end
-    return lista
-end
-
 local function avancar(sessao: any, direcao: Vector3)
-    fase(sessao, "Avanco")
-    sessao.Humanoide.AutoRotate = false
-    sessao.Raiz.CFrame = CFrame.lookAt(sessao.Raiz.Position, sessao.Raiz.Position + direcao)
     local configuracao = sessao.Configuracao
+    sessao.Humanoide.AutoRotate = false
+    -- O cliente dono simula o avanço; o servidor só garante a posse e valida o resultado.
+    if sessao.Raiz:GetNetworkOwner() ~= sessao.Jogador then
+        pcall(function()
+            sessao.Raiz:SetNetworkOwner(sessao.Jogador)
+        end)
+    end
+    fase(sessao, "Avanco", {
+        Direcao = direcao,
+        Distancia = configuracao.Distancia,
+        Duracao = configuracao.DuracaoAvanco,
+        PerfilDash = configuracao.PerfilDash,
+    })
+    if configuracao.GrupoColisaoAvanco then
+        sessao.GrupoAvanco = true
+        Grupos.AplicarAvanco(sessao.Personagem, configuracao.GrupoColisaoAvanco)
+    end
     animar(
         sessao,
         if sessao.Habilidade == "OndaCortes" then "AvancoOnda" else "DisparoRapido",
@@ -363,18 +440,58 @@ local function avancar(sessao: any, direcao: Vector3)
             then RegrasDash.ObterVelocidade(configuracao.PerfilDash, tempo)
             else configuracao.Distancia / configuracao.DuracaoAvanco
     end
-
-    sessao.Impulso, sessao.ApoioImpulso = ImpulsoHorizontal.Criar(
-        sessao.Raiz,
-        direcao * obterVelocidade(0),
-        "AvancoHabilidade",
-        ConfiguracaoDash.ForcaMaxima
+    local velocidadeMaxima = 0
+    for passo = 0, 20 do
+        velocidadeMaxima = math.max(
+            velocidadeMaxima,
+            obterVelocidade(configuracao.DuracaoAvanco * passo / 20)
+        )
+    end
+    local ultimaObservacao = inicio
+    local horizontal = Vector3.new(1, 0, 1)
+    -- Fim por deslocamento/velocidade; o tempo é só rede de segurança e cresce com o ping.
+    local limiteTempo = math.min(
+        configuracao.DuracaoAvanco
+            + TEMPO_SEGURANCA_AVANCO
+            + 2 * sessao.Jogador:GetNetworkPing(),
+        TEMPO_MAXIMO_AVANCO
     )
-    sessao.Deslocamento = Ciclo.PreSimulation:Connect(function(intervalo)
+    local inicioParada: number? = nil
+    sessao.Deslocamento = Ciclo.Heartbeat:Connect(function(intervalo)
         if not vigente(sessao) or sessao.Fase ~= "Avanco" then
             return
         end
         local posicao = sessao.Raiz.Position
+        local agora = os.clock()
+        local tempo = agora - inicio
+        local passoHorizontal = ((posicao - anterior) * horizontal).Magnitude
+        local percorrido = ((posicao - origem) * horizontal).Magnitude
+        if
+            not RegrasDash.PosicaoValida(posicao)
+            or passoHorizontal
+                > velocidadeMaxima * MARGEM_VELOCIDADE * (agora - ultimaObservacao + TOLERANCIA_LATENCIA)
+                    + FOLGA_DESLOCAMENTO
+            or percorrido > configuracao.Distancia + FOLGA_DESLOCAMENTO
+        then
+            local raiz = sessao.Raiz
+            local jogador = sessao.Jogador
+            pcall(function()
+                raiz:SetNetworkOwner(nil)
+            end)
+            raiz.AssemblyLinearVelocity = Vector3.new(0, raiz.AssemblyLinearVelocity.Y, 0)
+            Servico.Encerrar(jogador, true)
+            task.delay(0.2, function()
+                if raiz.Parent and not sessoes[jogador] then
+                    pcall(function()
+                        raiz:SetNetworkOwnershipAuto()
+                    end)
+                end
+            end)
+            return
+        end
+        if passoHorizontal > 0.001 then
+            ultimaObservacao = agora
+        end
         -- Consulta o trecho fisico completo antes de encerrar a fase ou destruir a hitbox.
         if sessao.Hitbox and sessao.Hitbox.Consultar then
             sessao.Hitbox.Consultar()
@@ -382,7 +499,6 @@ local function avancar(sessao: any, direcao: Vector3)
         if not vigente(sessao) or sessao.Fase ~= "Avanco" then
             return
         end
-        local tempo = os.clock() - inicio
         local velocidade = obterVelocidade(tempo)
         local deslocamento = posicao - anterior
         anterior = posicao
@@ -395,29 +511,42 @@ local function avancar(sessao: any, direcao: Vector3)
             deslocamento + direcao * velocidade * intervalo,
             parametros
         )
+        -- Parado: o movimento já começou e a velocidade horizontal replicada zerou.
+        local parado = false
+        if percorrido > 1 then
+            local velocidadeReplicada =
+                (sessao.Raiz.AssemblyLinearVelocity * horizontal).Magnitude
+            if velocidadeReplicada < VELOCIDADE_PARADO then
+                inicioParada = inicioParada or agora
+                parado = agora - (inicioParada :: number) >= TEMPO_PARADO
+            else
+                inicioParada = nil
+            end
+        end
         if
             (
                 contato
                 and RegrasDash.ContatoBloqueiaDash(contato.Normal, sessao.Humanoide.MaxSlopeAngle)
             )
-            or tempo >= configuracao.DuracaoAvanco
-            or ((posicao - origem) * Vector3.new(1, 0, 1)).Magnitude >= configuracao.Distancia
+            or tempo >= limiteTempo
+            or percorrido >= configuracao.Distancia - MARGEM_FIM_DISTANCIA
+            or parado
         then
-            recuperar(sessao, configuracao.RecuperacaoErro or configuracao.Recuperacao)
+            -- Varredura do trecho final (posição atual) antes de encerrar o avanço.
+            if sessao.Hitbox and sessao.Hitbox.Consultar then
+                sessao.Hitbox.Consultar()
+            end
+            if vigente(sessao) and sessao.Fase == "Avanco" then
+                recuperar(sessao, configuracao.RecuperacaoErro or configuracao.Recuperacao)
+            end
             return
         end
-        local limite = math.max(
-            0,
-            configuracao.Distancia - ((posicao - origem) * Vector3.new(1, 0, 1)).Magnitude
-        )
-        velocidade = math.min(velocidade, limite / math.max(intervalo, 0.001))
-        sessao.Impulso.PlaneVelocity = Vector2.new(direcao.X, direcao.Z) * velocidade
     end)
     local anteriorConsulta = origem
     sessao.Hitbox = Hitboxes.Iniciar(sessao.Personagem, {
-        Tamanho = Vector3.new(4.962646, 5.5, 3.674789),
-        Deslocamento = CFrame.new(0, 0, -2),
-        Duracao = configuracao.DuracaoAvanco + 0.05,
+        Tamanho = configuracao.TamanhoHitbox or Vector3.new(4.962646, 5.5, 3.674789),
+        Deslocamento = CFrame.new(0, 0, configuracao.DeslocamentoHitbox or -2),
+        Duracao = limiteTempo + 0.05,
         OrdenarPorDistancia = true,
         ObterQuadros = function()
             local atual = sessao.Raiz.Position
@@ -435,7 +564,14 @@ local function avancar(sessao: any, direcao: Vector3)
             return false
         end
         if sessao.Habilidade == "OndaCortes" then
-            return capturar(sessao, alvo)
+            -- Um erro na captura não pode deixar atacante e alvo presos: encerra e libera tudo.
+            local ok, resultado = pcall(capturar, sessao, alvo)
+            if not ok then
+                warn("[HabilidadesEspadas] Falha ao capturar: " .. tostring(resultado))
+                Servico.Encerrar(sessao.Jogador, true)
+                return false
+            end
+            return resultado
         end
         local maxima = sessao.Carga >= 1
         if
@@ -454,6 +590,12 @@ local function avancar(sessao: any, direcao: Vector3)
         end
         return false
     end)
+    -- A solda da hitbox recalcula a posse de rede: reafirma o jogador como dono uma única vez.
+    if sessao.Raiz.Parent and sessao.Raiz:GetNetworkOwner() ~= sessao.Jogador then
+        pcall(function()
+            sessao.Raiz:SetNetworkOwner(sessao.Jogador)
+        end)
+    end
     -- A consulta inicial pode capturar imediatamente, antes de Iniciar devolver o registro.
     if sessao.Fase ~= "Avanco" then
         pararAvanco(sessao)
@@ -516,15 +658,15 @@ local function lancarVendaval(sessao: any, direcao: Vector3)
                 local alvo = if ancestral and ancestral:IsA("Model") then ancestral else nil
                 if alvo and not atingidos[alvo] and alvoValido(sessao, alvo, true, ponto) then
                     atingidos[alvo] = true
-                    if
-                        causarDano(sessao, alvo, configuracao.Dano, {
-                            ataqueRagdoll = true,
-                            InterrupcaoForte = true,
-                            OrigemHabilidade = ponto,
-                        })
-                    then
-                        combate:DerrubarAlvoHabilidade(alvo, direcao, configuracao)
-                    end
+                    Servico.Interromper(alvo)
+                    causarDano(sessao, alvo, configuracao.Dano, {
+                        ataqueRagdoll = true,
+                        InterrupcaoForte = true,
+                        OrigemHabilidade = ponto,
+                        Finalizador = true,
+                        Variante = "Normal",
+                        SemReacaoLeve = false,
+                    })
                 end
             end
         end
@@ -543,15 +685,7 @@ function Servico.Solicitar(
     direcao: any,
     solicitacao: any
 )
-    if
-        typeof(solicitacao) ~= "number"
-        or solicitacao % 1 ~= 0
-        or solicitacao < 1
-        or solicitacao >= 1e9
-    then
-        return
-    end
-    if solicitacao <= (ultimasSolicitacoes[jogador] or 0) then
+    if not ValidarSolicitacao.ehNova(solicitacao, ultimasSolicitacoes[jogador]) then
         return
     end
     ultimasSolicitacoes[jogador] = solicitacao
@@ -575,8 +709,8 @@ function Servico.Solicitar(
             local horizontal = direcao * Vector3.new(1, 0, 1)
             if horizontal.Magnitude > 0.001 then
                 sessao.UltimaMira = os.clock()
-                sessao.Raiz.CFrame =
-                    CFrame.lookAt(sessao.Raiz.Position, sessao.Raiz.Position + horizontal.Unit)
+                -- Só registra a mira validada; o cliente gira o próprio personagem.
+                sessao.DirecaoMira = horizontal.Unit
             end
         end
         return
@@ -648,7 +782,6 @@ function Servico.Solicitar(
         Combo = if habilidade == "OndaCortes"
             then Regras.GuardarCombo(estado.ComboStage, estado.ComboExpiresAt, os.clock())
             else nil,
-        Fisica = assumirFisica(raiz),
     }
     combate:IniciarHabilidade(jogador)
     sessoes[jogador] = sessao
@@ -703,6 +836,11 @@ function Servico.Solicitar(
                 end
                 raizAlvo.AssemblyLinearVelocity = Vector3.zero
                 sessao.Raiz.AssemblyLinearVelocity = Vector3.zero
+                if sessao.DestinoCaptura then
+                    local duracao = math.max(sessao.Configuracao.DuracaoPuxao, 0.001)
+                    local alfa = math.clamp((os.clock() - sessao.InicioPuxao) / duracao, 0, 1)
+                    raizAlvo.CFrame = sessao.OrigemPuxao:Lerp(sessao.DestinoCaptura, alfa)
+                end
             end
         end)
     )
@@ -722,7 +860,8 @@ function Servico.Solicitar(
         animar(sessao, "CorteVendaval", configuracao.Preparacao + configuracao.Recuperacao)
         task.delay(configuracao.Preparacao, function()
             if vigente(sessao) then
-                lancarVendaval(sessao, direcao.Unit)
+                -- Só a direção horizontal: a onda segue reta no plano, sem subir nem descer com a câmera.
+                lancarVendaval(sessao, horizontal.Unit)
                 recuperar(sessao, configuracao.Recuperacao)
             end
         end)

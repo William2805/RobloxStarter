@@ -1,0 +1,58 @@
+[
+  {
+    "nome": "SequenciaOnda",
+    "assetId": "117947341775440",
+    "path": "assets/117947341775440",
+    "revisionId": "4",
+    "revisionCreateTime": "2026-11-24T20:24:15.469Z",
+    "displayName": "Espada Inicial - SequenciaOnda",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": { "creator": { "userId": "10142218610" } },
+    "moderationResult": { "moderationState": "Approved" },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "PreparacaoRapida",
+    "assetId": "95147438861407",
+    "path": "assets/95147438861407",
+    "revisionId": "4",
+    "revisionCreateTime": "2026-11-24T20:24:26.489Z",
+    "displayName": "Espada Inicial - PreparacaoRapida",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": { "creator": { "userId": "10142218610" } },
+    "moderationResult": { "moderationState": "Approved" },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "DisparoRapido",
+    "assetId": "104177671702005",
+    "path": "assets/104177671702005",
+    "revisionId": "4",
+    "revisionCreateTime": "2026-11-24T20:24:27.063Z",
+    "displayName": "Espada Inicial - DisparoRapido",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": { "creator": { "userId": "10142218610" } },
+    "moderationResult": { "moderationState": "Approved" },
+    "state": "Active",
+    "isPublished": true
+  },
+  {
+    "nome": "CorteVendaval",
+    "assetId": "130978695513857",
+    "path": "assets/130978695513857",
+    "revisionId": "4",
+    "revisionCreateTime": "2026-11-24T20:24:27.571Z",
+    "displayName": "Espada Inicial - CorteVendaval",
+    "description": "Animacao R6 inedita criada no Blender para habilidades da Espada Inicial.",
+    "assetType": "Animation",
+    "creationContext": { "creator": { "userId": "10142218610" } },
+    "moderationResult": { "moderationState": "Approved" },
+    "state": "Active",
+    "isPublished": true
+  }
+]

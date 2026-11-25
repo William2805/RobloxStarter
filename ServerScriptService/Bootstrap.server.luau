@@ -6,6 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- Habilita o Shift Lock nativo para os jogadores desta experiencia.
 game:GetService("StarterPlayer").EnableMouseLockOption = true
 
+local Cooldown = require(ReplicatedStorage.Shared.Utils.Cooldown)
+local DataConfig = require(ReplicatedStorage.Shared.Config.DataConfig)
+local LimitesRemotes = require(ReplicatedStorage.Shared.Config.LimitesRemotes)
+local ultimosUpgrades: { [Player]: number } = {}
+
 local Services = script.Parent:WaitForChild("Services")
 local CombatService = require(Services.CombatService)
 local DataService = require(Services.DataService)
@@ -47,6 +52,7 @@ local Notify = garantirRemote(remotes, "Notify")
 local EstadoSalaChefe = garantirRemote(remotes, "EstadoSalaChefe")
 local EstadoInventario = garantirRemote(remotes, "EstadoInventario")
 
+require(Services.ServicoGruposColisao).Inicializar()
 DataService:Inicializar()
 WorldService:Inicializar()
 InventoryService:Inicializar(DataService)
@@ -155,14 +161,27 @@ local function removerJogador(player: Player)
     CombatService:LiberarJogador(player)
     InventoryService:LiberarJogador(player)
     InventarioEspadas.LiberarJogador(player)
+    ultimosUpgrades[player] = nil
     DataService:Liberar(player)
     WorldService:LiberarBase(player)
 end
 
+-- O custo é cobrado no servidor em UpgradeService:TentarComprarOficina (TentarGastar), com checagem de dono, distância e saldo.
 RequestUpgrade.OnServerEvent:Connect(function(player, upgradeId)
-    if upgradeId ~= "Workshop" then
+    if typeof(upgradeId) ~= "string" or upgradeId ~= "Workshop" then
         return
     end
+    local agora = os.clock()
+    if
+        not Cooldown.estaDisponivel(
+            ultimosUpgrades[player],
+            agora,
+            LimitesRemotes.RequestUpgrade
+        )
+    then
+        return
+    end
+    ultimosUpgrades[player] = agora
     local base = WorldService:ObterBase(player)
     local pad = if base then base:FindFirstChild("WorkshopPad", true) else nil
     if pad and pad:IsA("BasePart") then
@@ -180,9 +199,17 @@ end
 
 task.spawn(function()
     while task.wait(60) do
-        for _, player in DataService:ObterJogadoresComPerfis() do
-            task.spawn(function()
-                DataService:Salvar(player, false)
+        local jogadores = DataService:ObterJogadoresComPerfis()
+        -- Espalha os saves ao longo da janela para evitar rajada no DataStore.
+        local passo = DataConfig.AutosaveSpreadSeconds / math.max(1, #jogadores)
+        for indice, player in jogadores do
+            task.delay((indice - 1) * passo, function()
+                -- Perfil retido após falha de save de jogador que saiu: tenta liberar a sessão.
+                if player.Parent == nil then
+                    DataService:Liberar(player)
+                else
+                    DataService:Salvar(player, false)
+                end
             end)
         end
     end

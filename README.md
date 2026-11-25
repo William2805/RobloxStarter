@@ -50,7 +50,7 @@ Tags principais: `BaseSlot`, `SafeZone`, `PedestalSlot`, `WorkshopPad`, `Encount
 
 - Edite a geometria original em `assets/blender/expansion/RUM_ExpansionAssets.blend` e exporte `RUM_StarterSword.fbx` ou `RUM_UpgradedSword.fbx` somente quando a malha precisar mudar.
 - Os modelos usados em runtime ficam no Studio em `ServerStorage/Content/Props/Equipment/StarterSword` e `UpgradedSword`. Preserve o nome, um `PrimaryPart` válido e pelo menos um `BasePart`.
-- Ajuste dano, alcance, cooldown, rotação na mão, Highlight, Trail, partículas e luz em `ReplicatedStorage/Shared/Definitions/WeaponDefinitions.luau`. A Espada Inicial usa `+90°` em X; a aprimorada ativa `FlipGripLongAxis` e `GripAtOppositeLongAxisEnd`. O servi?o de montagem detecta o eixo dominante do FBX, inverte a orientação e encaixa na mão o extremo oposto ao pivô. `GripInset` controla o recuo da mão em studs.
+- Ajuste dano, alcance, cooldown, rotação na mão, Highlight, Trail, partículas e luz em `ReplicatedStorage/Shared/Definitions/WeaponDefinitions.luau`. A Espada Inicial usa `+90°` em Y; a aprimorada ativa `FlipGripLongAxis` e `GripAtOppositeLongAxisEnd`. O servi?o de montagem detecta o eixo dominante do FBX, inverte a orientação e encaixa na mão o extremo oposto ao pivô. `GripInset` controla o recuo da mão em studs.
 - Os keyframes continuam no Data Model em `ReplicatedStorage/Shared/Animations/Player/SwordAttacks/SwordCombo`; a reprodução fica em `ReplicatedStorage/Client/Animators` e a entrada do jogador em `ReplicatedStorage/Client/Controllers`.
 
 ### Monstros e animações
@@ -79,7 +79,7 @@ Os consumidores importam diretamente os módulos específicos. O antigo `Shared.
 ## Autoridade e dados
 
 - Dano, postura, cooldown, mana, coleta, depósito, renda e upgrades são decididos no servidor.
-- Os remotes públicos aceitam apenas intenção: `RequestAttack`, `RequestAbility`, `RequestTreasureInteraction` e `RequestUpgrade`.
+- Os Remotes de entrada aceitam apenas intenção e são validados no servidor: `RequestAttack`, `RequestAbility`, `RequestTreasureInteraction`, `RequestUpgrade`, `EstadoSalaChefe` e `EstadoInventario`. `Notify` vai só do servidor para o cliente. Argumentos, validação e intervalos de cada Remote estão em [docs/remotes.md](docs/remotes.md).
 - Perfis usam `UpdateAsync`, chave `Player_<UserId>`, lock por `JobId`, lease de 120s, autosave a cada 60s e save no encerramento.
 - Uma carga vulnerável cai ao sair, morrer ou quebrar postura. Até 100 cargas extraídas ficam seguras e persistentes no perfil V4, incluindo a renda individual sorteada uma única vez.
 - A coleta reserva a carga e o jogador durante a entrega. A queda prepara o modelo antes de retirar a posse; uma falha nessa preparação mantém a carga transportada. A extração exige personagem vivo, zona marcada no Workspace e raiz dentro do volume da zona, com a margem existente de dois studs.
