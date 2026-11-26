@@ -31,6 +31,7 @@ return function()
                 return valido
             end,
         },
+        PararMovimento = function() end,
         Movimento = {
             Raiz = minhaRaiz,
             Parar = function() end,

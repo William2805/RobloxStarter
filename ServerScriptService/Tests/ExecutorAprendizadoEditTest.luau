@@ -33,6 +33,7 @@ local function exercitar(retorno: (any, any, any) -> ())
             end,
         },
         Animador = { CancelarClipes = function() end, ReproduzirClipe = function() end },
+        PararMovimento = function() end,
         AoEncerrarAcao = function(_, identificador, motivo)
             table.insert(notificacoes, { Identificador = identificador, Motivo = motivo })
         end,

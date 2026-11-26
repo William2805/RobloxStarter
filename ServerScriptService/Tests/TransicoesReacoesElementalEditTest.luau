@@ -75,9 +75,12 @@ return function(animadorInformado: any?, cerebroInformado: any?, executorInforma
             return true
         end,
         Executor = {
+            -- Ação em curso: a extensão por ReacaoForteAtiva só vale com Executor.Ativo.
+            Ativo = true,
             ReagirGolpe = function(_, forte: boolean, direcao: Vector3?)
                 table.insert(reacoes, { Forte = forte, Direcao = direcao })
             end,
+            ReagirGolpeSobreposto = function() end,
         },
     }, Cerebro)
     controle:ReceberDano(5, { ReacaoForte = false, Direction = Vector3.zAxis })
@@ -105,6 +108,7 @@ return function(animadorInformado: any?, cerebroInformado: any?, executorInforma
     local executor = Executor.Novo({
         Modelo = modelo,
         Movimento = { Raiz = raiz, Parar = function() end },
+        PararMovimento = function() end,
         Animador = {
             CancelarClipes = function()
                 cancelamentos += 1

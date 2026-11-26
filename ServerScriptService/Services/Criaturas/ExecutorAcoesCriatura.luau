@@ -8,7 +8,7 @@ local Configuracao = require(Armazenamento.Shared.Config.ConfiguracaoElemental)
 local Catalogo = require(Armazenamento.Shared.Config.CatalogoElemental)
 local Dash = require(Armazenamento.Shared.Config.ConfiguracaoDash)
 local Combate = require(Armazenamento.Shared.Config.CombatConfig)
-local RegrasDash = require(Armazenamento.Shared.Combat.RegrasDash)
+local PlanoMovimento = require(Armazenamento.Shared.Combat.PlanoMovimentoElemental)
 local Hitboxes = require(script.Parent.Parent.ServicoHitboxes)
 local Parry = require(script.Parent.ServicoParry)
 local Especiais = require(script.Parent.GolpesEspeciaisElemental)
@@ -43,6 +43,9 @@ function Executor:Cancelar(motivo: string?, preservarAnimacao: boolean?)
     self:EncerrarApresentacao()
     self.Geracao += 1
     self.Ativo = false
+    -- A reação forte só é desligada pelo próprio Heartbeat; se ela for interrompida (captura
+    -- por habilidade, especial, morte), a flag ficaria presa e bloquearia todos os stuns.
+    self.Controlador.ReacaoForteAtiva = false
     if self.LimparEspecial then
         self.LimparEspecial()
         self.LimparEspecial = nil
@@ -63,6 +66,8 @@ function Executor:Cancelar(motivo: string?, preservarAnimacao: boolean?)
     controle.Modelo:SetAttribute("Bloqueando", false)
     controle.Modelo:SetAttribute("EsquivaElementalAte", nil)
     controle.Modelo:SetAttribute("InicioEsquivaElemental", nil)
+    -- Plano em curso: emite "Parar" e devolve a posse ao servidor antes de mexer na física.
+    controle:PararMovimento()
     controle.Movimento:Parar()
     controle.Movimento.DirecaoImpulso = nil
     controle.Movimento.Raiz.AssemblyLinearVelocity =
@@ -109,7 +114,8 @@ function Executor:ComboM(alvo: Model, identificador: number?, apenasFinalizador:
     local atingiu = false
     local aplicou = false
     local frente = controle.Movimento.Raiz.CFrame.LookVector
-    local avancoAplicado = 0
+    -- Plano de avanço da etapa atual; também é a posição de referência das hitboxes.
+    local planoAvanco: any = nil
     local abandonarSequencia = false
     local inicioVisual = 0
     local numeroCombo = self.Combo
@@ -151,7 +157,7 @@ function Executor:ComboM(alvo: Model, identificador: number?, apenasFinalizador:
         brilho = false
         atingiu = false
         aplicou = false
-        avancoAplicado = 0
+        planoAvanco = nil
         local trilha =
             controle.Animador:ReproduzirClipe(Configuracao.Combo[etapa].Nome, false, true)
         if trilha then
@@ -190,7 +196,9 @@ function Executor:ComboM(alvo: Model, identificador: number?, apenasFinalizador:
         end
         local definicao = Configuracao.Combo[etapa]
         local tempo = os.clock() - inicioEtapa
-        controle.Movimento:Parar()
+        if not controle.Movimento.PlanoAtivo then
+            controle.Movimento:Parar()
+        end
         local raizAlvo = alvo:FindFirstChild("HumanoidRootPart") :: BasePart?
         if not raizAlvo or not raizAlvo:IsA("BasePart") then
             self:Cancelar()
@@ -219,25 +227,15 @@ function Executor:ComboM(alvo: Model, identificador: number?, apenasFinalizador:
                 inicioVisual + aviso
             )
         end
-        if tempo >= definicao.Aceleracao and tempo <= definicao.Impacto then
-            local progresso = math.clamp(
-                (tempo - definicao.Aceleracao) / (definicao.Impacto - definicao.Aceleracao),
-                0,
-                1
-            )
-            local distancia = Configuracao.AvancoGolpe
-                * (controle.EscalaCombate or 1)
-                * (math.exp(4.5 * progresso) - 1)
-                / (math.exp(4.5) - 1)
-            controle.Movimento:Avancar(frente, math.max(0, distancia - avancoAplicado), intervalo)
-            avancoAplicado = distancia
-        elseif
-            tempo >= definicao.Impacto
-            and avancoAplicado < Configuracao.AvancoGolpe * (controle.EscalaCombate or 1)
-        then
-            local avanco = Configuracao.AvancoGolpe * (controle.EscalaCombate or 1)
-            controle.Movimento:Avancar(frente, avanco - avancoAplicado, intervalo)
-            avancoAplicado = avanco
+        if tempo >= definicao.Aceleracao and not planoAvanco then
+            -- O avanço vira um plano único (curva exponencial) até o instante do impacto;
+            -- o dono da posse o simula e o servidor só valida.
+            planoAvanco = controle.Movimento:Planejar("Avanco", {
+                Frente = frente,
+                Distancia = Configuracao.AvancoGolpe * (controle.EscalaCombate or 1),
+                Duracao = math.max(1 / 30, definicao.Impacto - tempo),
+            })
+            controle:ExecutarPlano(planoAvanco)
         end
         if tempo >= definicao.Aceleracao and not aplicou then
             aplicou = true
@@ -254,10 +252,12 @@ function Executor:ComboM(alvo: Model, identificador: number?, apenasFinalizador:
                     )
                     local atual = math.floor(decorrido * 30)
                     local quadros = {}
-                    local quadroRaiz = CFrame.lookAt(
-                        controle.Movimento.Raiz.Position,
-                        controle.Movimento.Raiz.Position + frente
-                    )
+                    -- Posição PLANEJADA, não a real: um cliente que segura o elemental
+                    -- (dono da posse) não consegue tirá-lo do alcance do golpe.
+                    local posicaoRaiz = if planoAvanco
+                        then PlanoMovimento.PosicaoEsperada(planoAvanco, Mundo:GetServerTimeNow())
+                        else controle.Movimento.Raiz.Position
+                    local quadroRaiz = CFrame.lookAt(posicaoRaiz, posicaoRaiz + frente)
                     for amostra = ultimaAmostra + 1, atual do
                         table.insert(
                             quadros,
@@ -354,7 +354,6 @@ function Executor:Dash(plano: any, alvo: Model, identificador: number?)
         true
     )
     local inicio = os.clock()
-    local indice = 2
     local velocidade = controle.Movimento.Raiz.AssemblyLinearVelocity
     controle.Movimento.Raiz.AssemblyLinearVelocity =
         Vector3.new(velocidade.X, math.sqrt(2 * Mundo.Gravity * 0.45), velocidade.Z)
@@ -363,6 +362,18 @@ function Executor:Dash(plano: any, alvo: Model, identificador: number?)
         inicio + Combate.Dodge.IFrameDelay + Combate.Dodge.IFrameDuration
     )
     controle.Modelo:SetAttribute("InicioEsquivaElemental", inicio + Combate.Dodge.IFrameDelay)
+    -- O percurso do flanco vira um plano (perfil de velocidade do dash); o dono da posse o
+    -- simula. A origem é a posição atual: o plano de flanco foi calculado alguns quadros antes.
+    local caminho = { controle.Movimento.Raiz.Position }
+    for posicao = 2, #plano.Pontos do
+        table.insert(caminho, plano.Pontos[posicao])
+    end
+    local raizInicial = alvo:FindFirstChild("HumanoidRootPart") :: BasePart?
+    controle:ExecutarPlano(controle.Movimento:Planejar("Dash", {
+        Caminho = caminho,
+        Duracao = Configuracao.DuracaoDash,
+        Alvo = if raizInicial then raizInicial.Position else nil,
+    }))
     self.Conexao = Ciclo.Heartbeat:Connect(function(intervalo)
         if
             not controle:EstaVivo()
@@ -375,21 +386,8 @@ function Executor:Dash(plano: any, alvo: Model, identificador: number?)
         local tempo = os.clock() - inicio
         local raizAlvo = alvo:FindFirstChild("HumanoidRootPart") :: BasePart?
         if raizAlvo then
+            -- Sem efeito enquanto o cliente dono simula o plano (Olhar vai no plano).
             controle.Movimento:Orientar(raizAlvo.Position, intervalo)
-        end
-        local ponto = plano.Pontos[indice]
-        if ponto and (ponto - controle.Movimento.Raiz.Position).Magnitude < 2 then
-            indice += 1
-            ponto = plano.Pontos[indice]
-        end
-        if tempo < Dash.DuracaoLateral and ponto then
-            controle.Movimento:Impulsionar(
-                ponto - controle.Movimento.Raiz.Position,
-                RegrasDash.ObterVelocidade("Direita", tempo),
-                intervalo
-            )
-        else
-            controle.Movimento:Impulsionar(Vector3.xAxis, 0, intervalo)
         end
         if tempo >= Configuracao.DuracaoDash then
             self:FinalizarDash(alvo)
@@ -427,17 +425,64 @@ function Executor:FinalizarDash(alvo: Model)
     end
 end
 
--- O recuo autoral é aplicado no servidor e respeita colisões e limites da arena.
-function Executor:ReagirGolpe(forte: boolean, direcao: Vector3?)
+-- Clipe de reação leve do lado; sem asset publicado (catálogo/trilha), cai em Reacao_Golpe_Leve.
+local function nomeReacaoLeve(controle: any, lado: string?): string
+    local nome = if lado == "Esquerda" then Configuracao.Reacoes.Esquerda elseif lado == "Direita" then Configuracao.Reacoes.Direita else nil
+    local trilhas = controle.Animador.Tracks
+    if nome and Catalogo.Identificadores[nome] and trilhas and trilhas[nome] then
+        return nome
+    end
+    return Configuracao.Reacoes.Leve
+end
+
+-- Reação só visual (durante o combo ou na imunidade a M1 comum): peso parcial por cima da ação
+-- atual, sem cancelar, sem stun e sem mover.
+function Executor:ReagirGolpeSobreposto(lado: string?)
+    local controle = self.Controlador
+    local reacao = Configuracao.ReacaoLeve
+    controle.Animador:ReproduzirSobreposicao(
+        nomeReacaoLeve(controle, lado),
+        reacao.PesoDuranteCombo,
+        reacao.Duracao,
+        Configuracao.Transicoes.Reacao
+    )
+end
+
+-- Golpe de habilidade (qualquer ataque especial que controla o alvo): reação completa,
+-- sem stun, sem mover e sem plano; a habilidade é dona da posição. Volta à guarda ao fim.
+function Executor:ReagirGolpeHabilidade(lado: string?)
+    -- Durante uma ação própria (salto, agarrar, combo, reação forte) não troca o clipe base:
+    -- só sobrepõe a reação, para não quebrar a ação nem deixar estado pendurado.
+    if self.Ativo then
+        self:ReagirGolpeSobreposto(lado)
+        return
+    end
+    local controle = self.Controlador
+    local nome = nomeReacaoLeve(controle, lado)
+    if not controle.Animador:ReproduzirClipe(nome, false, true) then
+        return
+    end
+    local duracao = Catalogo.Duracoes[nome] or Configuracao.ReacaoLeve.Duracao
+    task.delay(duracao, function()
+        if
+            controle:EstaVivo()
+            and not self.Ativo
+            and controle.Animador.CurrentState == nome
+        then
+            controle.Animador:ReproduzirClipe("Guarda_Combate", true)
+        end
+    end)
+end
+
+-- O recuo vira plano "Recuo" (dono da posse simula; servidor valida, com colisões e arena).
+function Executor:ReagirGolpe(forte: boolean, direcao: Vector3?, lado: string?)
     self:Cancelar("Atordoado", true)
     self.Ativo = true
 
     local controle = self.Controlador
-    local nome = if forte then Configuracao.Reacoes.Forte else Configuracao.Reacoes.Leve
-    local curva = Catalogo.Deslocamentos[nome]
-    local duracao = Catalogo.Duracoes[nome]
+    local nome = if forte then Configuracao.Reacoes.Forte else nomeReacaoLeve(controle, lado)
+    local duracao = Catalogo.Duracoes[nome] or Catalogo.Duracoes[Configuracao.Reacoes.Leve]
     local inicio = (controle.Relogio or os.clock)()
-    local recuoAnterior = 0
     local horizontal = if direcao then Vector3.new(direcao.X, 0, direcao.Z) else Vector3.zero
     local sentido = if horizontal.Magnitude > 0.001
         then horizontal.Unit
@@ -454,26 +499,32 @@ function Executor:ReagirGolpe(forte: boolean, direcao: Vector3?)
     if forte then
         controle:Apresentar("Arrasto", "", Configuracao.RastroArrasto.Duracao, nome, self.Geracao)
     end
+    if forte then
+        controle:ExecutarPlano(controle.Movimento:Planejar("Recuo", {
+            Direcao = sentido,
+            Duracao = duracao,
+            Curva = Catalogo.Deslocamentos[nome],
+            Multiplicador = Configuracao.MultiplicadorRecuoForte,
+        }))
+    else
+        controle:ExecutarPlano(controle.Movimento:Planejar("Recuo", {
+            Direcao = sentido,
+            Duracao = Configuracao.ReacaoLeve.Duracao,
+            Distancia = Configuracao.ReacaoLeve.Recuo,
+        }))
+    end
 
-    self.Conexao = Ciclo.Heartbeat:Connect(function(intervalo)
+    self.Conexao = Ciclo.Heartbeat:Connect(function()
         if not controle:EstaVivo() then
             self:Cancelar()
             return
         end
-        local tempo = math.min((controle.Relogio or os.clock)() - inicio, duracao)
-        local indice = math.min(math.floor(tempo * 30) + 1, #curva)
-        local proximo = math.min(indice + 1, #curva)
-        local fator = math.clamp(tempo * 30 - (indice - 1), 0, 1)
-        local recuo = curva[indice].Posicao[3]
-            + (curva[proximo].Posicao[3] - curva[indice].Posicao[3]) * fator
-        if forte then
-            recuo *= Configuracao.MultiplicadorRecuoForte
-        end
-        controle.Movimento:Parar()
-        controle.Movimento:Recuar(sentido, math.max(0, recuo - recuoAnterior))
-        recuoAnterior = recuo
         if (controle.Relogio or os.clock)() >= controle.AtordoadoAte then
             self:Cancelar("Atordoado", true)
+            -- Só a saída do stun de golpe forte abre a janela em que M1 comuns não atordoam.
+            if forte then
+                controle:IniciarImunidadeStunBasico()
+            end
             controle.ReacaoForteAtiva = false
             controle.Estado = "Observando"
             controle.ProximaDecisao = 0

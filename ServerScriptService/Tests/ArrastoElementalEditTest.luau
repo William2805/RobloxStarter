@@ -54,6 +54,7 @@ return function(movimentoInformado: any?, rastroInformado: any?)
         conexao.Disconnect = function()
             conexao.Ativa = false
         end
+        local planoExecutado: any = nil
         local controle = {
             Modelo = modelo,
             AtordoadoAte = 0,
@@ -69,8 +70,17 @@ return function(movimentoInformado: any?, rastroInformado: any?)
                 avisos += 1
             end,
             Animador = { ReproduzirClipe = function() end, CancelarClipes = function() end },
+            ExecutarPlano = function(_, plano)
+                planoExecutado = plano
+            end,
+            PararMovimento = function() end,
+            IniciarImunidadeStunBasico = function() end,
         }
         movimento.Parar = function() end
+        -- Sem arena real neste teste: o plano só é recortado pelo Permite simulado acima.
+        movimento.PermiteEntre = function(self: any, de: Vector3, para: Vector3)
+            return self:Permite(para - de)
+        end
         local executor = require(executorIsolado)({
             Configuracao = parametros,
             Ciclo = {
@@ -88,10 +98,10 @@ return function(movimentoInformado: any?, rastroInformado: any?)
             agora = instante
             retorno(0.1)
         end
-        assert(
-            raiz.Position.Z > 8 and raiz.Position.Z < 8.1,
-            "Golpe forte nao aplicou todo o recuo"
-        )
+        -- O recuo forte agora é um plano executado pelo dono da posse; o servidor confere o destino.
+        assert(planoExecutado and planoExecutado.Tipo == "Recuo", "Golpe forte planeja recuo")
+        local destino = planoExecutado.Pontos[#planoExecutado.Pontos].Z
+        assert(destino > 8 and destino < 8.1, "Golpe forte nao planejou todo o recuo")
         assert(avisos == 1 and not conexao.Ativa and not executor.Ativo)
 
         local tempo = 100

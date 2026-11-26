@@ -18,7 +18,7 @@ return function(ambiente)
     local WorldService = { EstaEmZonaSegura = function() return false end }
     local bonecosRegistrados = {}
     local obterRaizModelo = function(modelo) return modelo.HumanoidRootPart end
-    local obterEstadoCombate = function() return {} end
+    local obterEstadoCombate = function() return { ImuneStunBasicoAte = 0 } end
     local possuiLinhaVisao = function() return true end
     local CombatRules = { estaInvulneravel = function() return false end }
     local RegrasImpacto = { PodeAtingir = function() return true end, Bloqueia = function() return true end }

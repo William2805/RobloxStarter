@@ -56,6 +56,24 @@ return congelar({
     Reacoes = {
         Leve = "Reacao_Golpe_Leve",
         Forte = "Reacao_Golpe_Forte",
+        -- Alternadas a cada golpe leve (fonte: animations/criar_reacoes_golpe.py).
+        Esquerda = "Reacao_Golpe_Esquerda",
+        Direita = "Reacao_Golpe_Direita",
+    },
+    -- Reação leve: recuo curto para trás; durante o combo é só visual (sem stun nem cancelamento).
+    ReacaoLeve = {
+        Recuo = 1.2,
+        Duracao = 0.4,
+        PesoDuranteCombo = 0.6,
+    },
+    -- O dono da sala simula o movimento planejado; o servidor só valida.
+    MovimentoCliente = {
+        Habilitado = true,
+        TaxaAmostras = 30,
+        ToleranciaPosicao = 3,
+        ToleranciaVelocidade = 1.25,
+        IntervaloValidacao = 0.1,
+        MaxViolacoes = 3,
     },
     MultiplicadorRecuoForte = 2.5,
     RastroArrasto = {

@@ -21,6 +21,7 @@ type Self = {
     AttackLockedUntil: number,
     Destroyed: boolean,
     ConexaoPoseFinal: RBXScriptConnection?,
+    GeracaoSobreposicao: { [string]: number },
 }
 
 local PRIORITIES: { [string]: Enum.AnimationPriority } = {
@@ -53,7 +54,7 @@ local function obterTransicaoClipe(anterior: string?, proximo: string): number
         return tempos.Repouso
     elseif proximo == "Guarda_Combate" then
         return tempos.Guarda
-    elseif proximo == "Reacao_Golpe_Leve" or proximo == "Reacao_Golpe_Forte" then
+    elseif proximo:find("^Reacao_Golpe_") then
         return tempos.Reacao
     elseif anterior and anterior:match("^m[1-4]$") and proximo:match("^m[1-4]$") then
         return tempos.Combo
@@ -74,6 +75,7 @@ function EnemyAnimator.novo(model: Model, humanoid: Humanoid, animationSet: Anim
         AttackLockedUntil = 0,
         Destroyed = false,
         ConexaoPoseFinal = nil,
+        GeracaoSobreposicao = {},
     }, EnemyAnimator) :: any
 
     local monstersFolder = obterPastaMonstros()
@@ -293,6 +295,66 @@ function EnemyAnimator:CarregarClipes(nomes: { string }): boolean
         trilha.Looped = animacao:GetAttribute("Repetir") == true
         self.Tracks[nome] = trilha
     end
+    return true
+end
+
+-- Clipes opcionais: carrega os que existem com AnimationId; ausentes são ignorados sem erro.
+function EnemyAnimator:CarregarOpcionais(nomes: { string })
+    local catalogo = obterPastaMonstros()
+    local pasta = catalogo
+        and catalogo:FindFirstChild(self.Model:GetAttribute("CatalogoAnimacoes") or self.Model.Name)
+    local animador = self.Humanoid:FindFirstChildOfClass("Animator")
+    if not pasta or not animador then
+        return
+    end
+    for _, nome in nomes do
+        local animacao = pasta:FindFirstChild(nome)
+        if
+            not self.Tracks[nome]
+            and animacao
+            and animacao:IsA("Animation")
+            and animacao.AnimationId ~= ""
+        then
+            local sucesso, trilha = pcall(function()
+                return animador:LoadAnimation(animacao)
+            end)
+            if sucesso and trilha then
+                trilha.Priority = Enum.AnimationPriority.Action2
+                trilha.Looped = false
+                self.Tracks[nome] = trilha
+            end
+        end
+    end
+end
+
+-- Toca o clipe por cima da ação atual, com peso reduzido, sem trocar o estado nem parar os demais.
+-- Repetições durante a duração só reajustam o peso (não reiniciam a pose).
+function EnemyAnimator:ReproduzirSobreposicao(
+    nome: string,
+    peso: number,
+    duracao: number,
+    transicao: number?
+): boolean
+    local trilha = self.Tracks[nome]
+    if self.Destroyed or not trilha or self.CurrentState == (nome :: any) then
+        return false
+    end
+    local fade = transicao or ConfiguracaoElemental.Transicoes.Reacao
+    local geracao = (self.GeracaoSobreposicao[nome] or 0) + 1
+    self.GeracaoSobreposicao[nome] = geracao
+    trilha.Priority = Enum.AnimationPriority.Action2
+    trilha.Looped = false
+    if trilha.IsPlaying then
+        trilha:AdjustWeight(peso, fade)
+    else
+        trilha:Play(fade, peso, 1)
+    end
+    task.delay(duracao, function()
+        if self.Destroyed or self.GeracaoSobreposicao[nome] ~= geracao then
+            return
+        end
+        pararTrilhaAnimacao(trilha, fade)
+    end)
     return true
 end
 
