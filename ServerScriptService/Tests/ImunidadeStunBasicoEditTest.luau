@@ -57,21 +57,23 @@ return function()
         cerebro:ReceberDano(4, { Basico = false, ReacaoForte = false, Direction = Vector3.zAxis })
         assert(#registro.Reacoes == 2 and registro.Reacoes[2].Forte == false, "Habilidade atordoa na janela")
 
-        -- Impacto sem marca de básico não é imune.
+        -- Padrão do projeto: impacto sem `Basico` conta como M1 comum (só habilidades enviam
+        -- false), então dentro da janela gera só reação visual.
         cerebro:ReceberDano(4, { Direction = Vector3.zAxis })
-        assert(#registro.Reacoes == 3, "Impacto não básico atordoa na janela")
+        assert(#registro.Reacoes == 2, "Impacto sem Basico é M1 comum: sem stun na janela")
+        assert(#registro.Sobrepostos == 4, "Impacto sem Basico gera reação visual na janela")
 
         -- Fronteira: no instante exato do fim da janela, M1 comum volta a atordoar.
         agora = 10.5
         cerebro:ReceberDano(4, impactoBasico)
-        assert(#registro.Reacoes == 4, "Fora da janela (10,5 s) M1 comum volta a atordoar")
-        assert(#registro.Sobrepostos == 3, "Após a janela não há mais reação visual")
+        assert(#registro.Reacoes == 3, "Fora da janela (10,5 s) M1 comum volta a atordoar")
+        assert(#registro.Sobrepostos == 4, "Após a janela não há mais reação visual")
 
         -- Durante o combo do próprio elemental: sem stun e sem cancelamento, mesmo fora da janela.
         agora = 11
         modelo:SetAttribute("ComboAtivo", true)
         cerebro:ReceberDano(4, impactoBasico)
-        assert(#registro.Reacoes == 4 and #registro.Sobrepostos == 4, "Combo ativo: só reação visual")
+        assert(#registro.Reacoes == 3 and #registro.Sobrepostos == 5, "Combo ativo: só reação visual")
         assert(registro.Cancelamentos == 0, "Combo ativo não cancela")
         modelo:SetAttribute("ComboAtivo", false)
 
@@ -161,7 +163,8 @@ return function()
         cerebro.ReacaoForteAtiva = controleCancel.ReacaoForteAtiva
         cerebro.Executor.Ativo = true
         local reacoesAntesCancel = #registro.Reacoes
-        cerebro:ReceberDano(4, { ReacaoForte = false, Direction = Vector3.zAxis })
+        -- Basico = false isola o caso do cancelamento da janela de imunidade a M1.
+        cerebro:ReceberDano(4, { Basico = false, ReacaoForte = false, Direction = Vector3.zAxis })
         assert(
             #registro.Reacoes == reacoesAntesCancel + 1 and registro.Reacoes[#registro.Reacoes].Forte == false,
             "Após Cancelar, o próximo golpe leve volta a atordoar"

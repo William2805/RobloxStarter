@@ -1,0 +1,24 @@
+{
+  "bordasDescartadasConfirmacaoNoSource": true,
+  "medicao": {"segmentos": 30, "bordas": 164, "bordasCandidatas": 506, "bordasDescartadasConfirmacao": 342, "bordasVoid": 164, "alcancaveis": 4184, "limiteAtingido": false},
+  "mantidos": 17,
+  "descartados": 13,
+  "recortados": 0,
+  "barreirasCriadas": 17,
+  "mantidosDetalhe": [
+    {"i":1,"comp":15,"validos":"5/5"},{"i":3,"comp":111,"validos":"37/37"},{"i":4,"comp":51,"validos":"17/17"},
+    {"i":5,"comp":6,"validos":"2/2"},{"i":9,"comp":93,"validos":"31/31"},
+    {"i":12,"comp":3,"validos":"1/1"},{"i":13,"comp":3,"validos":"1/1"},{"i":14,"comp":3,"validos":"1/1"},{"i":15,"comp":3,"validos":"1/1"},{"i":16,"comp":3,"validos":"1/1"},
+    {"i":19,"comp":3,"validos":"1/1"},{"i":20,"comp":3,"validos":"1/1"},{"i":21,"comp":3,"validos":"1/1"},{"i":22,"comp":3,"validos":"1/1"},{"i":23,"comp":3,"validos":"1/1"},
+    {"i":29,"comp":6,"validos":"2/2"},{"i":30,"comp":21,"validos":"7/7"}
+  ],
+  "descartadosDetalhe": [
+    {"i":2,"motivo":"perto de EscadariaFornalha"},{"i":6,"motivo":"perto de EscadariaFornalha"},{"i":7,"motivo":"perto de EscadariaFornalha"},{"i":8,"motivo":"perto de EscadariaFornalha"},
+    {"i":10,"motivo":"perto de RampaSantuarioLeste"},{"i":17,"motivo":"perto de RampaSantuarioLeste"},
+    {"i":11,"motivo":"perto de RampaLeste"},{"i":18,"motivo":"perto de RampaLeste"},
+    {"i":24,"motivo":"perto de EscadariaSantuario"},{"i":25,"motivo":"perto de EscadariaSantuario"},{"i":26,"motivo":"perto de EscadariaSantuario"},{"i":27,"motivo":"perto de EscadariaSantuario"},{"i":28,"motivo":"perto de EscadariaSantuario"}
+  ],
+  "validacaoEstrita": "todos os 17 segmentos restantes tiveram 100% dos pontos com void alem (1.5 e 3 studs) e piso antes (1.5 studs)",
+  "verificacaoBlockcast": {"personagem": "2x5x2", "caminhos": ["EscadariaFornalha", "EscadariaSantuario", "entrada (0,-43.4,16.5) em +-X e +-Z, 14 studs"], "bloqueios": []},
+  "output": "sem erros novos atribuiveis (Output tem ruido anterior de testes; 'AssistantCommand:21 insert' e PortaNevoaChefe:91 AlcanceMedicao sao anteriores/de outra ferramenta)"
+}

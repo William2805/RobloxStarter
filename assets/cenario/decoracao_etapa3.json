@@ -1,0 +1,45 @@
+{
+  "relatorio": {
+    "pecasCriadas": 566,
+    "porPeca": {"Musgo": 126, "CristalGrande": 17, "Estalactite": 145, "CristalTeto": 47, "CristalPequeno": 132, "Rocha": 62, "RochaParede": 20, "MusgoPendente": 17},
+    "luzes": 56,
+    "cristaisSemLuz": 8,
+    "descartes": {"perto de circulação (<4 studs)": 15},
+    "emissores": 54,
+    "emissoresForaDoAr": 12,
+    "zonas": 9,
+    "partesDeCirculacao": 307,
+    "paletas": {
+      "CavernaDosCristais": ["Violeta", "Turquesa"],
+      "JardimDosCristais": ["Turquesa"],
+      "CamaraDasRuinas": ["Ambar"],
+      "GaleriaDasEstalactites": ["Ambar", "Violeta"],
+      "demais": ["Turquesa", "Ambar", "Violeta", "Turquesa"]
+    }
+  },
+  "assentamento": {
+    "amostra": "10 piso, 10 teto, 10 parede (aleatorio, semente 7)",
+    "faixaAceita": [-0.5, 0.2],
+    "foraDaFaixa": 0,
+    "observado": "-0.15 a -0.30 em todas"
+  },
+  "circulacao": {
+    "metodo": "PathfindingService com decoracao sem colisao, depois GetPartBoundsInBox 2x5x2 a cada 1.5 studs contra a decoracao; reconferido com pathfinding com decoracao colidivel (todos os 13 trechos continuam com rota)",
+    "trechosComRota": 13,
+    "pecasQueTocamARotaIdeal": [
+      "CristalGrande @ (52,-79,-573) escala ~24 studs, perto do EncounterSocket_05",
+      "Rocha @ (-203,-74,-385) trecho tunel->plataforma alta (Cristais)",
+      "CristalGrande @ (59,-63,-371) trecho MainGallery->Jardim (RotaLeste)",
+      "Rocha @ (-10,-65,-250) MainGallery"
+    ],
+    "encounterSockets2x5x2": {"01": 0, "02": 0, "03": 0, "04": 0, "05": 1},
+    "socket05Bloqueio": "CristalGrande (52.1,-79.2,-572.8) tamanho 24x25x24, AABB sobrepoe o socket (66,-92.6,-578)"
+  },
+  "tuneGaleria": {
+    "paredesColidiveis": "TunelEstalactitesParede em z=-397 e z=-365 (45x43x5, CanCollide true), x 162..207, cobrindo y -95.5..-52.6; raycasts laterais (x=165..205, y=-80/-70/-60, +-z) acertam parede a 13 studs em todos os casos",
+    "voidLateralAlcancavel": false,
+    "barreiraCriada": false
+  },
+  "capturas": "4 capturas (Cristais, Galeria, Jardim, MainGallery); Exposure +1.5 temporario, restaurado para 0.38",
+  "output": "sem erros novos (apenas erro do meu proprio acesso a Lighting.Technology)"
+}

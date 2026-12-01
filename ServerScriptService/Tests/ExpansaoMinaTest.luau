@@ -1,6 +1,7 @@
 --!strict
 
 local CollectionService = game:GetService("CollectionService")
+local DungeonConfig = require(game:GetService("ReplicatedStorage").Shared.Config.DungeonConfig)
 
 -- Confere continuidade de piso/teto, os chefes e a ausência de comportamento externo nos adereços.
 
@@ -10,8 +11,24 @@ return function()
     assert(mina and mina:GetAttribute("VersaoMina") == 1, "Mina ausente")
     local origem = caverna.MainGallery.GalleryFloor.CFrame * CFrame.new(0, 1, 156)
     local fachada = caverna:FindFirstChild("MinimalDetails")
+    -- Aceita a peça original ou as fatias de Dev/AjusteEntradaCaverna (mesmo nome, atributo
+    -- AjusteEntradaNovo = true, criadas como descendentes da fachada).
+    local function temPecaFachada(nome: string): boolean
+        if not fachada then
+            return false
+        end
+        if fachada:FindFirstChild(nome) then
+            return true
+        end
+        for _, objeto in fachada:GetDescendants() do
+            if objeto.Name == nome and objeto:GetAttribute("AjusteEntradaNovo") == true then
+                return true
+            end
+        end
+        return false
+    end
     assert(
-        fachada and fachada:FindFirstChild("RockCheek") and fachada:FindFirstChild("EntryVault"),
+        temPecaFachada("RockCheek") and temPecaFachada("EntryVault"),
         "Rochas da fachada original ausentes"
     )
     assert(
@@ -66,7 +83,8 @@ return function()
             quantidade += 1
         end
     end
-    assert(quantidade == 5, "A mina precisa de cinco encontros")
+    -- ActiveEncounters é o mínimo; o mapa pode ter mais sockets (Dev/NovasSalasChefe).
+    assert(quantidade >= DungeonConfig.ActiveEncounters, "A mina precisa de pelo menos cinco encontros")
     assert(
         pontosEncontro.Encounter_04:GetAttribute("IdInimigoFixo") == "StoneBrute",
         "Chefe da fornalha ausente"

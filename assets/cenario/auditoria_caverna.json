@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "place": "Masmorras e Tesouros (107662787440740)",
+    "modo": "Edit, somente leitura",
+    "FallenPartsDestroyHeight": -500,
+    "nota": "Cenario real fica em Workspace.RUM_MVP (CaveSector, ExteriorPaisagismo, Bases, SurfaceGround) e Workspace.PreviaPortasChefes. Demais itens do Workspace sao VFX/kits/rigs."
+  },
+  "estrutura": [
+    {"caminho": "Workspace.RUM_MVP", "tipo": "Model", "baseParts": 3271, "bbox_centro": [0, -51, 0], "bbox_tamanho": [2048, 86, 2048]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector", "baseParts": 1599, "bbox_centro": [2, -52, -351], "bbox_tamanho": [334, 85, 462]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao", "baseParts": 860, "bbox_centro": [2, -71, -375], "bbox_tamanho": [334, 46, 374]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.MinaAbandonada", "baseParts": 680, "bbox_centro": [33, -70, -387], "bbox_tamanho": [102, 48, 388]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.AcabamentoConexoes", "baseParts": 16, "bbox_centro": [30, -70, -350], "bbox_tamanho": [100, 43, 329]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.MainGallery", "baseParts": 17, "bbox_centro": [0, -59, -303], "bbox_tamanho": [40, 22, 226]},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.MinimalDetails", "tipo": "Folder", "baseParts": 16},
+    {"caminho": "Workspace.RUM_MVP.ExteriorPaisagismo", "baseParts": 1214, "bbox_centro": [-5, -26, 15], "bbox_tamanho": [460, 38, 436],
+      "subpastas": {"GramaArticulada": 815, "PostesCristal": 240, "Caminhos": 34, "VentoSuperficie": 6, "Vegetacao": 98, "Detalhes": 21}},
+    {"caminho": "Workspace.RUM_MVP.Bases", "baseParts": 450, "bbox_centro": [0, -37, 5], "bbox_tamanho": [409, 13, 418], "nota": "10 BaseSlot_01..10 com 45 partes cada"},
+    {"caminho": "Workspace.RUM_MVP.SurfaceGround", "baseParts": 8, "bbox_tamanho": [2048, 34, 2048]},
+    {"caminho": "Workspace.PreviaPortasChefes", "tipo": "Folder", "baseParts": 20, "nota": "5 Encounter_NN (Barreira + 3 CamadaNevoa)"},
+    {"caminho": "Workspace.PreviaArenaGuardiao", "baseParts": 172, "bbox_centro": [12000, 41, 11870], "bbox_tamanho": [266, 97, 286], "nota": "arena distante, fora do escopo da varredura de gaps"},
+    {"caminho": "Workspace.walls", "baseParts": 88, "bbox_centro": [-3, -9, 13], "bbox_tamanho": [489, 73, 471], "nota": "44 Models; nao inspecionado em detalhe"}
+  ],
+  "colisao": {
+    "criterio": "BasePart > 2 studs, exclui nomes Trigger/Zona/Nevoa/Hitbox/Spawn e Transparency=1 sem colisao. Lista CanCollide=false ou MeshPart com CollisionFidelity Box/Hull. Escopo: CaveSector, ExteriorPaisagismo, Bases, PreviaPortasChefes.",
+    "grupos_distintos": 41,
+    "destaques": {
+      "postes_exterior": {"grupo": "ExteriorPaisagismo.PostesCristal.PosteCristal_N", "meshes_sem_colisao": ["EstruturaMadeira 123676892571712", "PedestalPedra 80782917053578", "FerragensBronze 95747611282940", "RunasCristal 80639665544672"], "contagem_cada": 48, "total": 192, "nota": "TODOS os 4 meshes de cada poste sao CanCollide=false"},
+      "cristais_caverna": [
+        {"nome": "CristaisTurquesa", "meshId": "117461457548536", "n": 17},
+        {"nome": "CristaisAmbar", "meshId": "101210214336898", "n": 13}
+      ],
+      "paredes_caverna": [
+        {"nome": "ParedeEstratificada", "meshId": "73977990830626", "n": 98},
+        {"nome": "AbobadaGaleria", "meshId": "122118483208603", "n": 72}
+      ]
+    },
+    "grupos": [
+      {"n": 815, "escopo": "Exterior", "nome": "FolhagemArticulada (mesh grama)", "meshId": "117152506140384", "problema": "CanCollide=false", "ex": ["ExteriorPaisagismo.GramaArticulada.Canteiro.TapeteGramaArticulada.FolhagemArticulada"], "nota": "grama decorativa, provavelmente intencional"},
+      {"n": 250, "escopo": "Caverna", "nome": "Part (Wood Crate/CaixaQuenty)", "problema": "CanCollide=false", "ex": ["CaveSector.RedeExploracao.JardimDosCristais.CaixaQuenty.Wood Crate.Part"]},
+      {"n": 98, "escopo": "Caverna", "nome": "ParedeEstratificada", "meshId": "73977990830626", "problema": "CanCollide=false", "ex": ["CaveSector.RedeExploracao.JardimDosCristais.ParedeEstratificada.ParedeEstratificada"], "prioridade": "ALTA (parede estrutural, causa de fresta)"},
+      {"n": 72, "escopo": "Caverna", "nome": "AbobadaGaleria", "meshId": "122118483208603", "problema": "CanCollide=false", "ex": ["CaveSector.RedeExploracao.RotaOeste.AcessoOeste.AbobadaGaleria.AbobadaGaleria"], "prioridade": "ALTA (teto)"},
+      {"n": 48, "escopo": "Exterior", "nome": "PosteCristal.EstruturaMadeira", "meshId": "123676892571712", "problema": "CanCollide=false", "ex": ["ExteriorPaisagismo.PostesCristal.PosteCristal_4.EstruturaMadeira", "PosteCristal_10", "PosteCristal_14"]},
+      {"n": 48, "escopo": "Exterior", "nome": "PosteCristal.PedestalPedra", "meshId": "80782917053578", "problema": "CanCollide=false"},
+      {"n": 48, "escopo": "Exterior", "nome": "PosteCristal.FerragensBronze", "meshId": "95747611282940", "problema": "CanCollide=false"},
+      {"n": 48, "escopo": "Exterior", "nome": "PosteCristal.RunasCristal", "meshId": "80639665544672", "problema": "CanCollide=false"},
+      {"n": 39, "escopo": "Caverna", "nome": "Dormente", "problema": "CanCollide=false (Part)", "ex": ["CaveSector.MinaAbandonada.GaleriaMineracao.Dormente"]},
+      {"n": 33, "escopo": "Caverna", "nome": "MaoFrancesa", "problema": "CanCollide=false (Part)"},
+      {"n": 31, "escopo": "Caverna", "nome": "PedrasSoltas", "meshId": "98131526608455", "problema": "CanCollide=false", "ex": ["CaveSector.RedeExploracao.JardimDosCristais.PedrasSoltas.PedrasSoltas"]},
+      {"n": 30, "escopo": "Bases", "nome": "Tower_#", "problema": "CanCollide=false"},
+      {"n": 23, "escopo": "Caverna", "nome": "ArcoRuina", "meshId": "131463104384359", "problema": "CanCollide=false"},
+      {"n": 22, "escopo": "Exterior", "nome": "Bush_Canopy_#", "meshId": "18721169682", "problema": "CanCollide=false e Fidelity Box"},
+      {"n": 21, "escopo": "Exterior", "nome": "PedraMusgosa", "problema": "CanCollide=false (Part)", "ex": ["ExteriorPaisagismo.Detalhes.PedraMusgosa"]},
+      {"n": 17, "escopo": "Caverna", "nome": "CristaisTurquesa", "meshId": "117461457548536", "problema": "CanCollide=false"},
+      {"n": 16, "escopo": "Exterior", "nome": "Bush_Trunk_#", "meshId": "18721003328", "problema": "CanCollide=false e Fidelity Hull"},
+      {"n": 13, "escopo": "Caverna", "nome": "CristaisAmbar", "meshId": "101210214336898", "problema": "CanCollide=false"},
+      {"n": 12, "escopo": "Exterior", "nome": "LowPolyTree Leaves/Trunk", "meshId": "10707180547/10707177263", "problema": "CanCollide=false"},
+      {"n": 10, "escopo": "Caverna", "nome": "PilastraRuina", "meshId": "135777201287602", "problema": "CanCollide=false"},
+      {"n": 8, "escopo": "Caverna", "nome": "ArcoMadeira", "meshId": "72135473187269", "problema": "CanCollide=false"},
+      {"n": 4, "escopo": "Caverna", "nome": "TrilhoFerro", "problema": "CanCollide=false"},
+      {"n": 2, "escopo": "Caverna", "nome": "MinimalDetails PortalPillar/PortalFoot/OuterRockSlope", "problema": "CanCollide=false"}
+    ],
+    "grupos_restantes": "Bases (Foundation, WorkBench, BackWallBroken, SideWallBroken, RightWallFragment, Sign: 10 cada) e arvores ArvoreNova (10 cada): todos CanCollide=false. Lista completa nao truncada: 41 grupos."
+  },
+  "placas": [
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.JardimDosCristais.PlacaDirecional", "tipo": "Model + MeshPart PlacaDirecional (105272809541470)"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.JardimDosCristais.TextoDaPlaca", "tipo": "Part + SurfaceGui Indicacao", "texto": "JARDIM DOS CRISTAIS", "nota": "aparece 2 vezes"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.RotaOeste.PlacaDirecional", "tipo": "Model"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.RotaOeste.TextoDaPlaca", "tipo": "Part + SurfaceGui Indicacao", "texto": "ENTRADA ↑"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.CamaraDasRuinas.PlacaDirecional", "tipo": "Model"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.RotaLeste.PlacaDirecional", "tipo": "Model + MeshPart"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.RedeExploracao.RotaLeste.TextoDaPlaca", "tipo": "Part + SurfaceGui Indicacao (x2)", "texto": "ENTRADA ↑"},
+    {"caminho": "Workspace.RUM_MVP.CaveSector.MinaAbandonada.GaleriaMineracao.PlacaMadeira", "tipo": "Part + SurfaceGui", "texto": "NÍVEL INFERIOR ↓"},
+    {"caminho": "Workspace.RUM_MVP.Bases.BaseSlot_01..10.WorkshopVisual.Sign", "tipo": "Part (x10)", "nota": "placa de oficina das bases; BaseSlot_NN.BaseLabel.SurfaceGui texto 'Base N' (x10) NAO e placa de direcao, provavelmente manter"}
+  ],
+  "gaps": {
+    "metodo": "grade 4 studs sobre bbox da caverna (X -165..169, Z -582..-120), raycast multi-hit para baixo a partir de y=-7, piso = normal.Y>0.5 com folga >6 acima; excluidos SurfaceGround, ExteriorPaisagismo, Bases, PreviaPortasChefes. Borda aberta = coluna vizinha sem piso (+-3 studs) e raycast horizontal de 6 studs a y+3 sem acerto. void = vizinho sem nenhum piso abaixo; drop = vizinho com piso mais baixo.",
+    "colunas_com_piso": 3392,
+    "pontos_borda_aberta": 2379,
+    "void": 1936,
+    "drop": 443,
+    "clusters_total": 121,
+    "ressalva": "Heuristica: bordas ao lado de paredes CanCollide=false (ParedeEstratificada, AbobadaGaleria) aparecem como borda aberta, entao parte dos clusters e causada pela falta de colisao e nao por buraco real. Os clusters grandes encadeiam bordas ao longo de salas inteiras (flood-fill 7 studs).",
+    "maiores_clusters": [
+      {"tipo": "void", "n": 158, "centro": [-98, -77, -431], "tamanho": [214, 12, 314]},
+      {"tipo": "void", "n": 129, "centro": [143, -78, -385], "tamanho": [64, 24, 376]},
+      {"tipo": "void", "n": 125, "centro": [49, -67, -524], "tamanho": [90, 16, 108]},
+      {"tipo": "void", "n": 115, "centro": [-68, -70, -274], "tamanho": [98, 8, 166]},
+      {"tipo": "void", "n": 90, "centro": [-87, -58, -482], "tamanho": [98, 6, 78]},
+      {"tipo": "void", "n": 78, "centro": [41, -55, -431], "tamanho": [98, 15, 60]},
+      {"tipo": "void", "n": 76, "centro": [96, -71, -268], "tamanho": [98, 8, 166]},
+      {"tipo": "void", "n": 72, "centro": [-77, -78, -466], "tamanho": [104, 4, 106]},
+      {"tipo": "void", "n": 67, "centro": [-115, -53, -286], "tamanho": [2, 10, 130]},
+      {"tipo": "void", "n": 63, "centro": [141, -53, -286], "tamanho": [2, 10, 118]},
+      {"tipo": "void", "n": 62, "centro": [-139, -53, -278], "tamanho": [0, 9, 120]},
+      {"tipo": "void", "n": 60, "centro": [-57, -58, -524], "tamanho": [120, 2, 4]},
+      {"tipo": "void", "n": 59, "centro": [-32, -49, -320], "tamanho": [74, 12, 154]},
+      {"tipo": "void", "n": 58, "centro": [117, -53, -278], "tamanho": [0, 9, 112]},
+      {"tipo": "void", "n": 56, "centro": [-24, -54, -430], "tamanho": [70, 15, 98]},
+      {"tipo": "void", "n": 56, "centro": [32, -49, -320], "tamanho": [66, 12, 150]},
+      {"tipo": "void", "n": 51, "centro": [88, -66, -503], "tamanho": [34, 16, 60]},
+      {"tipo": "void", "n": 47, "centro": [-1, -22, -144], "tamanho": [68, 2, 58], "nota": "rampa/entrada"},
+      {"tipo": "void", "n": 36, "centro": [23, -35, -161], "tamanho": [18, 15, 62], "nota": "rampa/entrada"},
+      {"tipo": "void", "n": 35, "centro": [60, -91, -559], "tamanho": [32, 1, 68]},
+      {"tipo": "void", "n": 34, "centro": [-139, -57, -458], "tamanho": [0, 5, 64]},
+      {"tipo": "void", "n": 28, "centro": [141, -66, -511], "tamanho": [0, 17, 48]},
+      {"tipo": "drop", "n": 28, "centro": [126, -55, -343], "tamanho": [26, 12, 14]},
+      {"tipo": "drop", "n": 28, "centro": [90, -49, -378], "tamanho": [14, 8, 40]},
+      {"tipo": "drop", "n": 28, "centro": [-134, -52, -414], "tamanho": [28, 12, 18]},
+      {"tipo": "drop", "n": 28, "centro": [-130, -55, -347], "tamanho": [26, 14, 14]},
+      {"tipo": "void", "n": 24, "centro": [-67, -52, -204], "tamanho": [92, 0, 0]},
+      {"tipo": "void", "n": 24, "centro": [69, -52, -204], "tamanho": [92, 0, 0]}
+    ],
+    "nota_clusters_menores": "Os ~95 clusters restantes (n<=25) incluem bordas em y -48..-60 perto de x +-95..+-165 e z -345..-560; reexecutar a varredura para lista completa."
+  },
+  "nevoa_boss": {
+    "nota": "Medicao feita nas previas Workspace.PreviaPortasChefes (Barreira 14x14x2 + 3 CamadaNevoa 14x14x1.2, centro 6 studs acima do piso). Abertura medida por raycasts laterais/verticais no plano da Barreira, excluindo as previas. TamanhoPorta em ConfiguracaoSalasChefe = 14x14x2.",
+    "entradas": [
+      {"id": "Encounter_01", "centro": [-17, -61.6, -231], "eixo_passagem": "X", "nevoa": [14, 14], "abertura_larg_x_alt": [14, 13], "excede_nevoa": false},
+      {"id": "Encounter_02", "centro": [17, -61.6, -271], "eixo_passagem": "X", "nevoa": [14, 14], "abertura_larg_x_alt": [14, 13], "excede_nevoa": false},
+      {"id": "Encounter_03", "centro": [-17, -61.6, -311], "eixo_passagem": "X", "nevoa": [14, 14], "abertura_larg_x_alt": [14, 13], "excede_nevoa": false},
+      {"id": "Encounter_04", "centro": [-13, -73.6, -463], "eixo_passagem": "X", "nevoa": [14, 14], "abertura_larg_x_alt": [18, 17], "excede_nevoa": true, "excesso": "4 studs de largura (2 por lado) e 3 de altura"},
+      {"id": "Encounter_05", "centro": [66, -85.6, -578], "eixo_passagem": "Z", "nevoa": [14, 14], "abertura_larg_x_alt": [20.4, 18], "excede_nevoa": true, "excesso": "6.4 de largura (lados 10.2 e 10.2, assimetrico em baixo 9.2) e 4 de altura"}
+    ],
+    "ressalva": "Encounters 01-03: largura exata 14 (batente a 7 de cada lado) e teto a +7 do centro; nevoa coincide. Encounter_04/05 sao as aberturas maiores. A nevoa tambem esta 1 stud abaixo do piso em todas (centro a 6 acima, nevoa vai de -7 a +7)."
+  },
+  "dimensoes": {
+    "caverna_bbox_studs": {"X": 334, "Y": 85, "Z": 462, "X_range": [-165, 169], "Y_range": [-94.5, -9.5], "Z_range": [-582, -120]},
+    "nota_Y": "Y total inclui rampa de entrada perto da superficie (y -9); salas profundas ficam entre -48 e -92.",
+    "altura_teto_corredores_e_salas": {"media": 18.9, "mediana": 17.9, "min": 6.1, "max": 25.9, "amostras": 3216},
+    "media_por_setor": {"RedeExploracao": 20.2, "MinaAbandonada": 17.3, "MainGallery": 16.8, "RampCeiling": 16.2, "AcabamentoConexoes": 14.9, "MinimalDetails": 15.3}
+  }
+}

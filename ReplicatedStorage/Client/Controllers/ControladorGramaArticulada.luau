@@ -75,6 +75,15 @@ function ControladorGramaArticulada.Iniciar()
                 { centro = objeto:GetAttribute("CentroFolhagem") or malha.Position, ossos = ossos }
         end)
     end
+    -- A grama fica como molde em ReplicatedStorage.CenarioRuntime (Dev/GramaRuntime) para
+    -- não pesar no Studio em Edit; cada cliente cria a sua cópia visual no Workspace.
+    local runtime = game:GetService("ReplicatedStorage"):FindFirstChild("CenarioRuntime")
+    local molde = runtime and runtime:FindFirstChild("GramaArticulada")
+    if molde and not workspace:FindFirstChild("GramaArticuladaLocal") then
+        local copia = molde:Clone()
+        copia.Name = "GramaArticuladaLocal"
+        copia.Parent = workspace
+    end
     for _, objeto in etiquetas:GetTagged("GramaArticuladaExterior") do
         registrar(objeto)
     end

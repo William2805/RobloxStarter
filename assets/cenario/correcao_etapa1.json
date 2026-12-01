@@ -1,0 +1,41 @@
+{
+  "aplicar": {
+    "colisaoLigada": 677,
+    "jaSolidas": 2,
+    "fidelidadeAjustada": 359,
+    "pendentesFidelidade": [],
+    "porRegra": {"MaoFrancesa": 33, "AbobadaGaleria": 72, "PedestalPedra": 48, "Wood Crate": 285, "ParedeEstratificada": 98, "CristaisAmbar": 13, "CristaisTurquesa": 17, "ArcoRuina": 23, "EstruturaMadeira": 48, "Tronco": 22, "PilastraRuina": 12, "ArcoMadeira": 8},
+    "placasRemovidas": [
+      "RedeExploracao.JardimDosCristais.TextoDaPlaca (x2)",
+      "RedeExploracao.JardimDosCristais.PlacaDirecional",
+      "RedeExploracao.RotaOeste.PlacaDirecional",
+      "RedeExploracao.RotaOeste.TextoDaPlaca",
+      "RedeExploracao.CamaraDasRuinas.PlacaDirecional",
+      "RedeExploracao.RotaLeste.PlacaDirecional",
+      "RedeExploracao.RotaLeste.TextoDaPlaca (x2)",
+      "MinaAbandonada.GaleriaMineracao.PlacaMadeira"
+    ]
+  },
+  "medirBuracos": {
+    "clusters": 170,
+    "clustersVoid": 95,
+    "clustersDrop": 75,
+    "pontosVoid": 1635,
+    "pontosDrop": 382,
+    "top10": [
+      {"tipo": "void", "n": 130, "centro": [-67, -72, -286]},
+      {"tipo": "void", "n": 120, "centro": [69, -51, -286]},
+      {"tipo": "void", "n": 112, "centro": [95, -74, -322]},
+      {"tipo": "void", "n": 82, "centro": [91, -51, -276]},
+      {"tipo": "void", "n": 70, "centro": [57, -65, -524]},
+      {"tipo": "void", "n": 61, "centro": [-57, -49, -288]},
+      {"tipo": "void", "n": 57, "centro": [57, -53, -422]},
+      {"tipo": "void", "n": 45, "centro": [-95, -76, -446]},
+      {"tipo": "void", "n": 45, "centro": [-47, -54, -438]},
+      {"tipo": "void", "n": 35, "centro": [-79, -49, -198]}
+    ]
+  },
+  "tamparBuracos": "NAO EXECUTADO: 1635 pontos void (> 600), provavel falso positivo",
+  "nevoa": "NAO EXECUTADO: MontarPrevia falha com 'attempt to index nil with AlcanceMedicao'. O Source de ReplicatedStorage.Shared.Config.ConfiguracaoSalasChefe no Studio nao tem AberturaPorta (891 chars; Script Sync ainda nao sincronizou a versao do disco), enquanto PortaNevoaChefe ja esta atualizado.",
+  "verificacaoColisao": "3 EstruturaMadeira (postes), 2 CristaisTurquesa + 1 CristaisAmbar, 3 ParedeEstratificada: todos CanCollide=true, CanQuery=true; postes Hull, cristais e paredes PreciseConvexDecomposition"
+}

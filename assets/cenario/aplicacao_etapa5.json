@@ -1,0 +1,45 @@
+{
+  "metodo": "clones temporarios (ServerScriptService.TmpEtapa5 + ReplicatedStorage.Shared.TmpEtapa5Cfg), requires de config trocados so nos clones; clones destruidos; originais intocados; place nao salvo",
+  "marcas": { "AjusteEntradaCaverna": true, "CorrecaoCenarioCaverna.NivelarBocas": true, "NovasSalasChefe.ALVO_MAXIMO=20": true, "DecoracaoCaverna.pisoAlcancavel": true, "DungeonService.RAIO_ANTECIPACAO=160": true },
+  "etapa1": { "decoracaoRemovida": true, "novasSalasRemovidas": 8 },
+  "etapa2": "ExpansaoCaverna.Aplicar(true) -> jaAplicada",
+  "etapa3_entrada": {
+    "raycastGrade5studs": { "amostrasCaverna": 4391, "acimaDoSolo_antes": 75, "porPeca_antes": { "RockCheek": 56, "EntranceFoundation": 16, "EntryVault": 3 }, "acimaDoSolo_depois": 0 },
+    "violacoesRelatorio": 0, "pecasNovas": 7, "ignoradas": ["ContinuousRockRoof (inclinada)"],
+    "alturaLivreRampa": { "antes": 15.38, "depois": 15.38, "ok": true }
+  },
+  "etapa4_novas_salas": { "criados": 20, "ids": ["Encounter_06..Encounter_25"], "candidatos": 49, "totalEncontros": 25, "avisos": [], "limiteAtingido": false },
+  "etapa5_correcao": {
+    "aplicar": { "jaSolidas": 731, "colisaoLigada": 0 },
+    "nivelarBocas": { "transicoesCriadas": 0, "semConvergencia": 0, "paresSemDesnivel": 0 },
+    "rotaLeste": { "ficouSemDegrau": false, "degrauStuds": 1.84, "ondeLocal": [128, -13.8, -339.6], "causa": "PisoTransitavel termina em y-local -13.81 e PisoDaBoca (RotundaLeste) comeca em -11.97; NivelarBocas so trata vizinhas Rampa*, nao PisoTransitavel" },
+    "buracos": { "segmentosMedidos": 29, "bordas": 158, "descartadosPorEscada(<10 studs)": 1, "validacao80pct": "28/28 com 100% vazio", "barreirasCriadas": 28 }
+  },
+  "etapa6_portas": { "portas": 25, "emissoresPorPorta": 3, "vaos": { "portasComVao": 2, "ids": ["Encounter_04", "Encounter_05"], "detalhe": "topo da barreira (6,7 e 17,7 studs ate o SurfaceGround); sem teto de caverna entre a barreira e o solo exterior; demais 23 sem vao" } },
+  "etapa7_decoracao": {
+    "pecasCriadas": 439, "descartes": { "sobreposicao": 99, "perto de socket/porta": 17, "perto de circulacao": 15, "rocha grande solta em corredor": 4, "perto de waypoint": 2, "piso nao encostado": 1 },
+    "coberturaLuz": { "pisoAlcancavel": { "colunas": 6898, "celulas": 5330, "origens": 35 }, "fontesAdicionadas": { "Cristal": 55, "Lanterna": 18, "LanternaTeto": 0 }, "fontesPorZona": { "Corredor": 18, "CamaraDasRuinas": 1, "MainGallery": 2, "GaleriaDasEstalactites": 13, "CavernaDosCristais": 37, "JardimDosCristais": 2 }, "fracaoEscuraAntes": 0.611, "fracaoEscuraDepois": 0.219, "meta": "0.20-0.25", "luzesExistentes": 176 },
+    "pointLightsNaCaverna": 201
+  },
+  "etapa8_play": {
+    "memServidorMB": { "primeiraLeitura(~10-15s)": 1609, "~35s": 1298, "~55s": 1334, "depois(~2min)": 817, "~3min": 1029 },
+    "memClienteMB": { "inicio": 1614, "depois": 1025 },
+    "arenas": 25, "portasRuntime": 25,
+    "preCarga": "nenhuma mensagem [SalasChefe] Pre-carga no Output",
+    "entradaPelaPorta": "Encounter_06: prompt (hold) levou o jogador a arena (1775,-57,2296), EstadoSala=Combate",
+    "fumaca": "339 emissores ativos no cliente; textura 89971029017509 em 75 (25 portas x 3); sem erro de ContentId novo",
+    "iluminacao": "495 PointLights ativos no cliente; 6 a menos de 40 studs de um corredor decorado; screen_capture em Play ficou preta (HUD de chefe), nao foi possivel confirmar visualmente",
+    "testes": "96 passaram, 32 falharam",
+    "falhasNaoSource": [
+      "CaveCrawlerRigTest (AnimationRig_CaveCrawler ausente em RUM_AnimationImportRigs)",
+      "StoneGuardianBlueStyleTest (rig visivel StoneBrute ausente)",
+      "StoneBruteAnimationRigTest (rig de edicao StoneBrute ausente)",
+      "DiversidadeMinaTest (Rota Leste bloqueada em 128,-13.71,-339.57 PisoDaBoca: degrau 1.84)",
+      "ArenaGuardiaoEditTest (Clipe antigo ainda ativo)",
+      "ElementalEscalaEditTest (capability LevelOfDetail, equivalente a Source)",
+      "TransicoesReacoesElementalEditTest (CerebroCriatura:232 compare number < nil)",
+      "ImunidadeStunBasicoEditTest (Impacto nao basico atordoa na janela)"
+    ]
+  },
+  "camera": "restaurada (Fixed, FOV 70, CFrame original)"
+}

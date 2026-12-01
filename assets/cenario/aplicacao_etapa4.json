@@ -1,0 +1,33 @@
+{
+  "metodo": "clones temporarios (ServerScriptService.TmpEtapa4 + ReplicatedStorage.TmpEtapa4Cfg), requires de config trocados so nos clones; clones destruidos; originais intocados; place nao salvo",
+  "marcas": { "ExpansaoCaverna.VERSAO=2": true, "DecoracaoCaverna.coberturaLuz": true, "SobreposicaoCaverna": true, "NovasSalasChefe": true, "PortaNevoaChefe.CriarFumaca": true, "PortaNevoaChefe.FechoTopo": true, "ConfiguracaoSalasChefe.89971029017509": true },
+  "etapa1_remover_decoracao": true,
+  "etapa2_expansao": {
+    "zonasAltura": 25, "zonasLimitadasPeloSolo": 17, "somaSubidaStuds": 68.2, "tetosSubidos": 20,
+    "MainGallery": { "antes": 17, "subida": 1, "limitadaPeloSolo": true, "folgaAteSolo": 33.9 },
+    "soloExteriorMinimoY": -43.559349060058594,
+    "sobreposicao": { "colunasDescartadas": 0, "colunasReposicionadas": 0, "propsConsiderados": 995, "revestimentosDescartados": 0, "revestimentosRecuados": 0 },
+    "propsCortadosPorBlocosNovos": 0,
+    "paredesMovidas": 20, "pecasAlargadas": 79, "paredesEstendidas": 186, "malhasEsticadas": 115,
+    "pontosDecoracao": { "novos": 385, "total": 576 },
+    "raycastGrade": { "passo": 5, "amostras": 11625, "primeiroAcertoNaCaverna": 156, "pecasAcimaDoSolo": ["MinimalDetails/EntryVault", "MinimalDetails/RockCheek", "MinimalDetails/ContinuousRockRoof", "EntranceFoundation"], "observacao": "so a estrutura original da entrada (nao tocada); nenhuma peca de MainGallery/ExpansaoCaverna/RedeExploracao/MinaAbandonada acima do solo" }
+  },
+  "etapa3_novas_salas_chefe": {
+    "criados": 8, "ids": ["Encounter_06","Encounter_07","Encounter_08","Encounter_09","Encounter_10","Encounter_11","Encounter_12","Encounter_13"],
+    "posicoes": { "Encounter_06": [207,-92,-408], "Encounter_07": [-183,-76,-395], "Encounter_08": [241,-92,-546], "Encounter_09": [-127,-68,-190], "Encounter_10": [206,-92,-312], "Encounter_11": [206,-92,-488], "Encounter_12": [33,-80,-472], "Encounter_13": [206,-92,-448] },
+    "avisos": ["Menos de 10 locais passaram nos criterios (22 candidatos; 8 criados)"],
+    "totalEncontros": 13, "acaoCRIS": "DungeonConfig.ActiveEncounters = 5; DungeonService usa >= (ok), mas testes que afirmam 5 precisam atualizar"
+  },
+  "etapa4_buracos": { "segmentosMedidos": 26, "bordas": 146, "descartadosPorEscada(<10 studs)": 5, "mantidos": 21, "validacao80pct": "21/21 com 100% vazio", "barreirasCriadas": 21 },
+  "etapa5_portas": { "portas": 13, "emissoresPorPorta": 3, "textura": "rbxassetid://89971029017509", "FechoTopo": "0/13 (teto <= abertura; nao necessario)", "vaosReais": 0,
+    "abertura": { "Encounter_01": [17,14.5], "Encounter_02": [17,14.5], "Encounter_03": [17,14.5], "Encounter_04": [21,25.5], "Encounter_05": [23.5,26.5], "Encounter_06": [21,19.4], "Encounter_07": [21,19.4], "Encounter_08": [21,19.4], "Encounter_09": [20,15.4], "Encounter_10": [21,19.4], "Encounter_11": [21,19.4], "Encounter_12": [20.5,19.4], "Encounter_13": [21,19.4] } },
+  "etapa6_decoracao": {
+    "pecasCriadas": 455,
+    "descartes": { "sobreposicao": 97, "perto de circulacao": 15, "rocha grande solta em corredor": 4, "perto de socket/porta": 3, "perto de waypoint": 2, "piso nao encostado": 1 },
+    "luzes": 42, "emissores": 43, "emissoresForaDoAr": 23,
+    "coberturaLuz": { "fracaoEscuraAntes": 0.731, "fracaoEscuraDepois": 0.403, "meta": 0.22, "fontesAdicionadas": { "Cristal": 16, "Lanterna": 7 }, "luzesExistentes": 153 },
+    "interpenetracao": { "estalactitesTotal": 101, "amostra20": 0, "todas": 0 }
+  },
+  "etapa7_play": { "memServidorMB": { "aos8s": 1833, "estavel": 694 }, "memClienteMB": 667, "arenas": 13, "portasRuntime": 13, "erros": ["[SalasChefe] Pre-carga EncounterXX: Prazo de carregamento excedido (todas as 13, repetido)", "ContentId rbxassetid://89971029017509 failed: Asset content representation is being generated"], "testes": "94 passaram, 34 falharam (muitos por capability Source no Play)" },
+  "camera": "restaurada (Fixed, FOV 70, CFrame original); nenhuma captura de tela concluida (timeout em Play)"
+}

@@ -1,0 +1,43 @@
+{
+  "aplicar": "ok (clone temporario destruido; expansao deixada APLICADA, versao 1)",
+  "fonteClone": "contem 'Lanternas sem BasePart'",
+  "cframesPasso1": {"encounterSockets": 5, "spawnLocations": 10, "zonaExtracao": "inexistente (nenhum objeto Extraction/Extracao/tag)", "identicosAposAplicar": true},
+  "tetoNovoY": 13,
+  "folgaSoloCamaras": 27,
+  "pecasAlargadas": 79, "paredesMovidas": 20, "paredesEstendidas": 186, "malhasEsticadas": 125, "detalhesMovidos": 8, "tetosSubidos": 20, "paredesSemPar": 0,
+  "zonasAltura": [
+    ["MainGallery", "17->32", 32, false, 33.9],
+    ["CorredoresProfundos", "17->24", 24, false, 11.9],
+    ["EscadariaFornalha", "18.1->18.1", 24, true, 0.9],
+    ["EscadariaSantuario", "18.1->23.9", 24, false, 12.9],
+    ["CamaraDasRuinas", "26->32", 32, false, 33.9],
+    ["CurvaOeste", "19.9->25.8", 32, true, 9.9],
+    ["CurvaSantuario", "19.9->31.9", 32, false, 21.9],
+    ["EncruzilhadaProfunda", "19.9->25.8", 32, true, 9.9],
+    ["JardimDosCristais", "26->32", 32, false, 33.9],
+    ["RotaLeste", "17->17", 32, true, 0.9],
+    ["AcessoLeste", "15.9->15.9", 24, true, 1.9],
+    ["AtalhoSantuario", "19.9->23.9", 24, false, 21.9],
+    ["GaleriaLeste", "18->18", 32, true, 1.2],
+    ["LigacaoLeste", "18.1->18.1", 24, true, 1.3],
+    ["RampaLeste", "20.1->22.8", 24, true, 6.7],
+    ["RampaSantuarioLeste", "20.5->23.9", 24, false, 12.3],
+    ["RetornoLeste", "19.9->23.9", 24, false, 9.9],
+    ["RotaOeste", "17->17", 32, true, 0.9],
+    ["AcessoOeste", "15.9->15.9", 24, true, 1.9],
+    ["GaleriaOeste", "18->18", 32, true, 1.2],
+    ["LigacaoOeste", "18->18", 24, true, 1.3],
+    ["LigacaoProfundaOeste", "19.9->23.9", 24, false, 9.9],
+    ["RampaOeste", "20->22.6", 24, true, 6.6],
+    ["RetornoOeste", "19.9->23.9", 24, false, 9.9],
+    ["RotundaLeste", "21.9->25.8", 32, true, 7.9]
+  ],
+  "camaras": {
+    "CavernaDosCristais": {"mundo": [-278, -103.56, -381], "alturaTotal": 49, "pisoBaseY": -36, "plataformas": {"alta": -8, "media": -22, "base": -36}, "tunel": {"largura": 27}},
+    "GaleriaDasEstalactites": {"mundo": [230, -91.56, -421], "comprimento": 250, "largura": 48, "altura": 37, "colunas": 7, "tunel": {"largura": 27, "desnivel": 16}}
+  },
+  "pontosDecoracao": {"novos": 385, "antigos": 196, "total": 581, "porTipo": {"CristalGrande": 19, "CristalPequeno": 132, "Rocha": 95, "Estalactite": 209, "Musgo": 126}},
+  "medirBuracos": {"origens": "10 SpawnLocation + 5 EncounterSocket", "celulas": 9990, "colunas": 12253, "bordas": 185, "bordasVoid": 185, "bordasDescartadasConfirmacao": 395, "segmentos": 25, "limiteAtingido": false},
+  "blockcast": {"casts": 1479, "bloqueios": 24, "observacao": "22 em props preexistentes no eixo central (CristaisAmbar/PilastraRuina da CamaraDasRuinas, CristaisTurquesa/PilastraRuina/PisoCircular do Jardim) por rota reta em z=-381; 2 em ColunaRocha da Caverna dos Cristais e 1 em ParedeNorte da Galeria por rota rente a borda (artefato da rota). Nenhum bloqueio em tuneis novos, plataformas e rampas."},
+  "outputNovo": "sem erros novos da expansao; DiversidadeMinaTest FALHA: Rota Leste bloqueada em (128,-8,-239) por JardimDosCristais.CristaisTurquesa (props preexistentes, avaliar se e novo)"
+}

@@ -3,8 +3,15 @@
 local CollectionService = game:GetService("CollectionService")
 
 local Layout = require(game.ServerScriptService.Dev.HubLayout)
+local DungeonConfig = require(game:GetService("ReplicatedStorage").Shared.Config.DungeonConfig)
 
 -- Valida o hub em U, o pátio livre, a caverna fechada, as tags funcionais e os limites de peças e luzes.
+
+-- Orçamento da caverna. Subido de 1800/64 para 3200/220 por pedido do usuário: mais detalhe
+-- nas galerias e luzes com origem (PointLight com Range <= 26 e sem sombras). O teste segue
+-- como guarda contra explosão de peças e luzes, não como meta de quantidade.
+local CAVE_VISUAL_BUDGET = 3200
+local CAVE_LIGHT_BUDGET = 220
 
 return function()
     -- A zona de extração pode ser criada pelo bootstrap; aguarda a inicialização
@@ -37,9 +44,10 @@ return function()
         end
         return count
     end
+    -- EncounterSocket é dinâmico: ActiveEncounters é o mínimo exigido pelo DungeonService.
     assert(
         contarComEtiqueta("BaseSlot") == 10
-            and contarComEtiqueta("EncounterSocket") == 5
+            and contarComEtiqueta("EncounterSocket") >= DungeonConfig.ActiveEncounters
             and contarComEtiqueta("CaveExtractionZone") == 1,
         "Gameplay tag counts changed"
     )
@@ -99,8 +107,10 @@ return function()
             assert(p.Range <= 26 and not p.Shadows)
         end
     end
-    -- Inclui duas camaras circulares, rotundas e tres percursos; luzes locais sem sombras.
-    assert(visuals <= 1800 and lights <= 64, "Cave visual budget exceeded")
+    assert(
+        visuals <= CAVE_VISUAL_BUDGET and lights <= CAVE_LIGHT_BUDGET,
+        "Cave visual budget exceeded"
+    )
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Include
     params.FilterDescendantsInstances = { cave, world.SurfaceGround }

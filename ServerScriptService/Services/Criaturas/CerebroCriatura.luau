@@ -229,7 +229,7 @@ function Cerebro:ReceberDano(dano: number, impacto: any?)
     -- Padrão do projeto: Basico ausente = M1 comum; só habilidades marcam Basico = false.
     local basicoImune = impacto ~= nil
         and impacto.Basico ~= false
-        and self.Relogio() < self.ImuneStunBasicoAte
+        and self.Relogio() < (self.ImuneStunBasicoAte or 0)
     if not forte and (self.Modelo:GetAttribute("ComboAtivo") or basicoImune) then
         self.Executor:ReagirGolpeSobreposto(lado)
         return

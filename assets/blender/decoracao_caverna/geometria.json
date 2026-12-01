@@ -1,0 +1,182 @@
+[
+  {
+    "nome": "CristalGrande_Turquesa",
+    "triangulos": 270,
+    "tamanho": [
+      8.83,
+      9.35,
+      7.14
+    ]
+  },
+  {
+    "nome": "CristalPequeno_Turquesa",
+    "triangulos": 164,
+    "tamanho": [
+      4.05,
+      3.76,
+      2.82
+    ]
+  },
+  {
+    "nome": "CristalTeto_Turquesa",
+    "triangulos": 198,
+    "tamanho": [
+      5.05,
+      5.17,
+      4.11
+    ]
+  },
+  {
+    "nome": "CristalGrande_Ambar",
+    "triangulos": 282,
+    "tamanho": [
+      8.7,
+      9.36,
+      7.39
+    ]
+  },
+  {
+    "nome": "CristalPequeno_Ambar",
+    "triangulos": 152,
+    "tamanho": [
+      3.71,
+      3.74,
+      3.17
+    ]
+  },
+  {
+    "nome": "CristalTeto_Ambar",
+    "triangulos": 186,
+    "tamanho": [
+      4.75,
+      5.24,
+      5.38
+    ]
+  },
+  {
+    "nome": "CristalGrande_Violeta",
+    "triangulos": 282,
+    "tamanho": [
+      8.99,
+      9.4,
+      8.83
+    ]
+  },
+  {
+    "nome": "CristalPequeno_Violeta",
+    "triangulos": 164,
+    "tamanho": [
+      3.06,
+      3.77,
+      3.79
+    ]
+  },
+  {
+    "nome": "CristalTeto_Violeta",
+    "triangulos": 192,
+    "tamanho": [
+      3.94,
+      5.24,
+      5.51
+    ]
+  },
+  {
+    "nome": "Rocha_A",
+    "triangulos": 320,
+    "tamanho": [
+      5.03,
+      2.44,
+      4.36
+    ]
+  },
+  {
+    "nome": "Rocha_B",
+    "triangulos": 320,
+    "tamanho": [
+      8.21,
+      3.26,
+      6.12
+    ]
+  },
+  {
+    "nome": "Rocha_C",
+    "triangulos": 80,
+    "tamanho": [
+      3.24,
+      1.46,
+      2.61
+    ]
+  },
+  {
+    "nome": "Rocha_Parede",
+    "triangulos": 320,
+    "tamanho": [
+      11.83,
+      8.96,
+      3.07
+    ]
+  },
+  {
+    "nome": "Estalactite_A",
+    "triangulos": 124,
+    "tamanho": [
+      2.76,
+      8.32,
+      2.78
+    ]
+  },
+  {
+    "nome": "Estalactite_B",
+    "triangulos": 124,
+    "tamanho": [
+      4.22,
+      14.56,
+      3.96
+    ]
+  },
+  {
+    "nome": "Estalagmite_A",
+    "triangulos": 124,
+    "tamanho": [
+      3.3,
+      6.24,
+      3.42
+    ]
+  },
+  {
+    "nome": "Estalagmite_B",
+    "triangulos": 124,
+    "tamanho": [
+      4.87,
+      10.4,
+      4.91
+    ]
+  },
+  {
+    "nome": "Musgo_Tapete_A",
+    "triangulos": 86,
+    "tamanho": [
+      5.67,
+      0.45,
+      4.34
+    ]
+  },
+  {
+    "nome": "Musgo_Tapete_B",
+    "triangulos": 86,
+    "tamanho": [
+      11.31,
+      0.45,
+      6.75
+    ]
+  },
+  {
+    "nome": "Musgo_Pendente",
+    "triangulos": 90,
+    "tamanho": [
+      5.29,
+      5.68,
+      0.1
+    ]
+  }
+]

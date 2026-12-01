@@ -166,9 +166,16 @@ function IluminacaoExterior.ObterIntensidadeNoturna(hora: number): number
     return intensidade * intensidade * (3 - 2 * intensidade)
 end
 
+-- Efeitos de pos-processamento usados pelo exterior (tambem alterados pelas zonas internas).
+function IluminacaoExterior.ObterEfeitos(): any
+    return preparar()
+end
+
 -- Tambem permite visualizar horarios no modo Edit sem iniciar uma sessao de jogo.
 function IluminacaoExterior.AplicarHora(hora: number)
     local efeitos = preparar()
+    -- Bloom exterior reaplicado: as zonas internas o alteram e o ciclo e quem o restaura.
+    efeitos.brilho.Intensity, efeitos.brilho.Size, efeitos.brilho.Threshold = 0.16, 24, 1.5
     hora %= 24
     local anterior, seguinte = perfis[1], perfis[2]
     for indice = 2, #perfis do

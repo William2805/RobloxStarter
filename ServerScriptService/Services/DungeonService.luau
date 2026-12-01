@@ -49,21 +49,26 @@ local parado = true
 local aleatorio = Random.new()
 local prepararDisponivel: (any) -> ()
 
-local function anunciarArena(registro: any, jogador: Player?)
+-- Pré-carga sob demanda: anunciar as 13+ arenas de uma vez faz o cliente enfileirar um PreloadAsync por
+-- arena (mais um a cada nova tentativa) e todos estouram LimiteCarregamento. Só se anuncia arena cuja
+-- porta está perto do jogador, com no máximo MAXIMO_PENDENTES ainda não confirmadas por jogador.
+local RAIO_ANTECIPACAO = 160
+local MAXIMO_PENDENTES = 2
+local PERIODO_ANTECIPACAO = 1
+local anunciadas: { [Player]: { [string]: number } } = {}
+
+local function anunciarArena(registro: any, jogador: Player)
     local arena = registro.ArenaPreparada
     if not arena then
         return
     end
-    local destinatarios = if jogador then { jogador } else Jogadores:GetPlayers()
-    for _, destinatario in destinatarios do
-        remoto:FireClient(
-            destinatario,
-            "Antecipar",
-            registro.Identificador,
-            arena.Chegada.Position,
-            { Versao = arena.Versao, Conteudo = arena.ConteudoVisual }
-        )
-    end
+    remoto:FireClient(
+        jogador,
+        "Antecipar",
+        registro.Identificador,
+        arena.Chegada.Position,
+        { Versao = arena.Versao, Conteudo = arena.ConteudoVisual }
+    )
 end
 
 local function sortear(definicoes: { any }, campo: string, gerador: Random): any
@@ -309,7 +314,55 @@ prepararDisponivel = function(registro: any)
     end
     table.clear(registro.ClientesProntos)
     atualizarEstado(registro, "Disponivel", nil, 0)
-    anunciarArena(registro)
+    -- O anúncio é feito por anunciarProximos (varredura periódica), só para quem está perto.
+end
+
+-- Anuncia as arenas próximas ao jogador (mais perto primeiro). forcar reenvia as já anunciadas.
+local function anunciarProximos(jogador: Player, forcar: boolean)
+    local _, raiz = personagemValido(jogador, true)
+    if not raiz then
+        return
+    end
+    local enviadas = anunciadas[jogador]
+    if not enviadas then
+        enviadas = {}
+        anunciadas[jogador] = enviadas
+    end
+    local candidatas: { { registro: any, distancia: number, enviada: boolean } } = {}
+    local pendentes = 0
+    for identificador, registro in registros do
+        local arena = registro.ArenaPreparada
+        if arena then
+            local enviada = enviadas[identificador] == arena.Versao
+            local distancia = (raiz.Position - registro.Socket.Position).Magnitude
+            if
+                enviada
+                and distancia <= RAIO_ANTECIPACAO
+                and registro.ClientesProntos[jogador] ~= arena.Versao
+            then
+                pendentes += 1
+            end
+            if distancia <= RAIO_ANTECIPACAO and (forcar or not enviada) then
+                table.insert(
+                    candidatas,
+                    { registro = registro, distancia = distancia, enviada = enviada }
+                )
+            end
+        end
+    end
+    table.sort(candidatas, function(a, b)
+        return a.distancia < b.distancia
+    end)
+    for _, item in candidatas do
+        if item.enviada or pendentes < MAXIMO_PENDENTES then
+            local arena = item.registro.ArenaPreparada
+            anunciarArena(item.registro, jogador)
+            enviadas[item.registro.Identificador] = arena.Versao
+            if not item.enviada then
+                pendentes += 1
+            end
+        end
+    end
 end
 
 local function transferir(registro: any, jogador: Player, personagem: Model, arena: any): boolean
@@ -564,7 +617,8 @@ function Servico:Inicializar(
     table.sort(sockets, function(a, b)
         return tostring(a:GetAttribute("SocketId")) < tostring(b:GetAttribute("SocketId"))
     end)
-    assert(#sockets == DungeonConfig.ActiveEncounters, "Quantidade de entradas de chefe inesperada")
+    -- ActiveEncounters é o mínimo: o mapa pode ter mais entradas (Dev/NovasSalasChefe).
+    assert(#sockets >= DungeonConfig.ActiveEncounters, "Entradas de chefe insuficientes")
     local maior = Vector3.zero
     for _, modelo in obterModelos():GetChildren() do
         if modelo:IsA("Model") then
@@ -613,9 +667,7 @@ function Servico:Inicializar(
                     return
                 end
                 ultimasSolicitacoesSalas[jogador] = agora
-                for _, registro in registros do
-                    anunciarArena(registro, jogador)
-                end
+                anunciarProximos(jogador, true)
                 return
             elseif acao == "SalaPronta" and typeof(identificador) == "string" then
                 local registro = registros[identificador]
@@ -670,15 +722,24 @@ function Servico:Inicializar(
             self:LiberarJogador(jogador)
         end)
     )
+    table.clear(anunciadas)
     local acumulado = 0
+    local acumuladoAntecipacao = 0
     table.insert(
         conexoes,
         Ciclo.Heartbeat:Connect(function(intervalo)
             acumulado += intervalo
+            acumuladoAntecipacao += intervalo
             if acumulado < 0.1 then
                 return
             end
             acumulado = 0
+            if acumuladoAntecipacao >= PERIODO_ANTECIPACAO then
+                acumuladoAntecipacao = 0
+                for _, jogador in Jogadores:GetPlayers() do
+                    anunciarProximos(jogador, false)
+                end
+            end
             for _, registro in registros do
                 registro.Gestor:Atualizar()
                 if
@@ -695,6 +756,7 @@ end
 function Servico:LiberarJogador(jogador: Player)
     ultimasSolicitacoesSalas[jogador] = nil
     ultimosEstadosSala[jogador] = nil
+    anunciadas[jogador] = nil
     local gestor = ocupacoes[jogador]
     if gestor then
         gestor:Encerrar("Desconexao")
