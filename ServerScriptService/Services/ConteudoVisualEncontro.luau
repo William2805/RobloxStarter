@@ -76,7 +76,9 @@ function Conteudo.Obter(raizes: { Instance }): { any }
             or objeto:IsA("Beam")
             or objeto:IsA("Trail")
         then
-            if objeto.Texture ~= "" then
+            -- Fumaça da porta é cosmética: não bloqueia a pré-carga da arena (carrega ao aparecer).
+            local fumaca = objeto:IsA("ParticleEmitter") and string.sub(objeto.Name, 1, 6) == "Fumaca"
+            if objeto.Texture ~= "" and not fumaca then
                 adicionar({ Tipo = "Imagem", Textura = objeto.Texture })
             end
         end

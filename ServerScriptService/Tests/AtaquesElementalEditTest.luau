@@ -108,9 +108,20 @@ return function()
                 Definicao = { Damage = 15 },
                 Movimento = {
                     Raiz = raiz,
+                    PlanoAtivo = false,
                     Parar = function() end,
                     Orientar = function() end,
                     Avancar = function() end,
+                    -- Avanço vira plano (hitbox usa a posição planejada); aqui basta a forma do plano.
+                    Planejar = function(_, tipo: string, dados: any)
+                        return {
+                            Identificador = 1,
+                            Tipo = tipo,
+                            Instante = ambiente.Tempo,
+                            Duracao = dados.Duracao or 0,
+                            Pontos = { raiz.Position, raiz.Position + Vector3.zAxis * 0.5 },
+                        }
+                    end,
                 },
                 Animador = {
                     CancelarClipes = function() end,
@@ -134,6 +145,9 @@ return function()
                     return ambiente.Vivo
                 end,
                 RegistrarResultado = function() end,
+                ExecutarPlano = function() end,
+                PararMovimento = function() end,
+                IniciarImunidadeStunBasico = function() end,
                 Apresentar = function(
                     _controle: any,
                     tipo: string,

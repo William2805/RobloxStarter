@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "assetId": 82825213036273,
+    "destino": "ServerStorage.Content.Props.Cave.KitDecoracaoCaverna",
+    "pecas": 20,
+    "escalaFbx": "tamanhos vieram 100x maiores; Size redimensionado por 1/100 e confere com geometria.json (diferencas <= 0.01)",
+    "pivos": "ajustados: PivotOffset = base-centro (CFrame.new(0,-h/2,0)) nas pecas de base; topo-centro (CFrame.new(0,h/2,0)) em Estalactite*, CristalTeto*, Musgo_Pendente. Original ja crescia +Y (base) / -Y (pendentes) a partir da origem, mas com desvio horizontal de ate ~0.7 stud e vertical ate ~0.4",
+    "anchored": true,
+    "scripts": 0,
+    "hull": "CristalGrande_*, Rocha_A/B/C/Parede, Estalagmite_A/B = Hull (todas aceitas)"
+  },
+  "barreiras": {
+    "medidos": 25,
+    "antes": 17,
+    "depois": 16,
+    "descartados": {
+      "perto de escada/rampa (<10 studs)": ["#5","#6","#7","#10","#11","#15","#17"],
+      "validacao estrita (piso 1.5 antes em 46% das celulas)": ["#13 (183,-89,-401)","#18 (183,-89,-362)"]
+    },
+    "observacao": "validacao refeita com amostras no centro das celulas; antigas em x=139/117 e y=-63 eram posicoes pre-expansao, substituidas pela nova medicao"
+  },
+  "blockcastEscadas": {"partesEscada": 42, "origens": 15, "testes": 3101, "bloqueios": 4, "detalhe": "4 EncounterSocket colados nas barreiras: (-17,-67,-311), (-17,-67,-231), (17,-67,-271), (66,-91,-578)"},
+  "output": "sem erros novos da etapa; falhas de teste preexistentes (Source capability, DiversidadeMinaTest etc.)"
+}

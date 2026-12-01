@@ -104,6 +104,7 @@ type PlayerCombatState = {
     RagdollAte: number,
     Atordoado: boolean,
     AtordoadoAte: number,
+    ImuneStunBasicoAte: number,
     Espaco: boolean,
     SoltouTerceiro: boolean,
     SaltoTerceiro: boolean,
@@ -137,6 +138,7 @@ local function criarEstadoCombate(): PlayerCombatState
         RagdollAte = 0,
         Atordoado = false,
         AtordoadoAte = 0,
+        ImuneStunBasicoAte = 0,
         Espaco = false,
         SoltouTerceiro = false,
         SaltoTerceiro = false,
@@ -1676,6 +1678,15 @@ function CombatService:Atordoar(jogador: any, duracao: number)
     end)
 end
 
+-- Ao voltar do ragdoll, M1 comuns não reaplicam stun por uma janela curta.
+function CombatService:IniciarImunidadeStunBasico(jogador: any, estado: PlayerCombatState)
+    local ate = os.clock() + ConfiguracaoImpactos.ImunidadeStunBasico
+    estado.ImuneStunBasicoAte = ate
+    if typeof(jogador) == "Instance" then
+        jogador:SetAttribute("ImuneStunBasicoAte", ate)
+    end
+end
+
 function CombatService:AplicarRagdoll(
     jogador: any,
     impulso: Vector3,
@@ -1696,7 +1707,12 @@ function CombatService:AplicarRagdoll(
     end
     local iniciou = not estado.Ragdoll
     self:InterromperJogador(jogador)
-    local duracaoRagdoll = duracao or ConfiguracaoImpactos.DuracaoRagdoll
+    local duracaoRagdoll = duracao
+        or (
+            if typeof(jogador) == "Instance" and jogador:IsA("Model")
+                then ConfiguracaoImpactos.DuracaoRagdoll
+                else ConfiguracaoImpactos.DuracaoRagdollJogador
+        )
     estado.Ragdoll = true
     estado.RagdollAte = math.max(estado.RagdollAte, os.clock() + duracaoRagdoll)
     estado.Atordoado = false
@@ -1715,6 +1731,7 @@ function CombatService:AplicarRagdoll(
         end
         estado.Ragdoll = false
         jogador:SetAttribute("Ragdoll", false)
+        self:IniciarImunidadeStunBasico(jogador, estado)
         if humanoide.Health > 0 then
             estado.Action = "Idle"
             estado.ActionEndsAt = os.clock()
@@ -1899,7 +1916,11 @@ function CombatService:ResolverImpactoBase(atacante: Model, alvo: Model, impacto
                     RegrasImpacto.ObterImpulso(impacto.Variante or "Normal", direcaoImpacto),
                     impacto.Variante or "Normal"
                 )
-            elseif impacto.Basico ~= false and not HabilidadesEspadas.ResisteInterrupcao(alvo) then
+            elseif
+                impacto.Basico ~= false
+                and not HabilidadesEspadas.ResisteInterrupcao(alvo)
+                and os.clock() >= estado.ImuneStunBasicoAte
+            then
                 local duracao = ConfiguracaoImpactos.DuracaoStun
                 if
                     atacante:GetAttribute("IAElemental") == true
@@ -1930,6 +1951,7 @@ function CombatService:ResolverImpactoBase(atacante: Model, alvo: Model, impacto
                 ReacaoForte = impacto.Finalizador == true,
                 Variante = if impacto.Finalizador then (impacto.Variante or "Normal") else nil,
                 SemReacaoLeve = impacto.SemReacaoLeve == true,
+                Basico = impacto.Basico ~= false and not impacto.Finalizador,
             })
         then
             return false

@@ -5,6 +5,10 @@ local Armazenamento = game:GetService("ReplicatedStorage")
 
 local RegrasDash = require(Armazenamento.Shared.Combat.RegrasDash)
 local ConfiguracaoDash = require(Armazenamento.Shared.Config.ConfiguracaoDash)
+local PlanoMovimento = require(Armazenamento.Shared.Combat.PlanoMovimentoElemental)
+local Tipos = require(Armazenamento.Shared.Types)
+
+local proximoIdentificador = 0
 
 local Movimento = {}
 Movimento.__index = Movimento
@@ -27,6 +31,9 @@ function Movimento.Novo(modelo: Model, limites: BasePart): any
         Parametros = parametros,
         Volume = volume * Vector3.new(0.95, 0.94, 0.95),
         AlturaVolume = math.max(0, (volume.Y - raiz.Size.Y) * 0.5),
+        -- Definidos pelo ServicoPosseElemental: plano em execução / simulado pelo cliente dono.
+        PlanoAtivo = false,
+        PosseCliente = false,
     }, Movimento)
 end
 
@@ -38,15 +45,17 @@ function Movimento:Dentro(posicao: Vector3): boolean
         and math.abs(localidade.Z) <= metade.Z - margem
 end
 
-function Movimento:Permite(deslocamento: Vector3): boolean
+-- Permite o deslocamento de `de` até `para` (arena e colisões), mantendo a orientação atual.
+function Movimento:PermiteEntre(de: Vector3, para: Vector3): boolean
+    local deslocamento = para - de
     if deslocamento.Magnitude < 0.001 then
         return true
     end
-    if not self:Dentro(self.Raiz.Position + deslocamento) then
+    if not self:Dentro(para) then
         return false
     end
     local contato = Mundo:Blockcast(
-        self.Raiz.CFrame + Vector3.new(0, self.AlturaVolume + 0.1, 0),
+        self.Raiz.CFrame.Rotation + de + Vector3.new(0, self.AlturaVolume + 0.1, 0),
         self.Volume,
         deslocamento,
         self.Parametros
@@ -54,7 +63,14 @@ function Movimento:Permite(deslocamento: Vector3): boolean
     return contato == nil or contato.Normal.Y > 0.6
 end
 
+function Movimento:Permite(deslocamento: Vector3): boolean
+    return self:PermiteEntre(self.Raiz.Position, self.Raiz.Position + deslocamento)
+end
+
 function Movimento:Orientar(posicao: Vector3, intervalo: number)
+    if self.PosseCliente then
+        return
+    end
     local vetor = Vector3.new(posicao.X - self.Raiz.Position.X, 0, posicao.Z - self.Raiz.Position.Z)
     if vetor.Magnitude < 0.001 then
         return
@@ -64,6 +80,9 @@ function Movimento:Orientar(posicao: Vector3, intervalo: number)
 end
 
 function Movimento:Andar(direcao: Vector3, velocidade: number): boolean
+    if self.PlanoAtivo then
+        return false
+    end
     self.Humanoide.WalkSpeed = velocidade
     local horizontal = Vector3.new(direcao.X, 0, direcao.Z)
     if horizontal.Magnitude < 0.01 then
@@ -93,6 +112,9 @@ function Movimento:Andar(direcao: Vector3, velocidade: number): boolean
 end
 
 function Movimento:Parar()
+    if self.PlanoAtivo then
+        return
+    end
     self.Humanoide:Move(Vector3.zero)
     local velocidade = self.Raiz.AssemblyLinearVelocity
     self.Raiz.AssemblyLinearVelocity = Vector3.new(0, velocidade.Y, 0)
@@ -135,7 +157,81 @@ function Movimento:Impulsionar(direcao: Vector3, velocidade: number, intervalo: 
         Vector3.new(vetor.X, self.Raiz.AssemblyLinearVelocity.Y, vetor.Z)
 end
 
--- Move a raiz no servidor em passos curtos, sem depender do motor locomotor do Humanoid.
+-- Gera o plano de movimento amostrado (Types.PlanoMovimentoElemental), recortado pela arena e
+-- pelas colisões: para no primeiro ponto inválido. Ações do elemental usam o plano, nunca CFrame +=.
+-- Avanco: { Frente, Distancia, Duracao }
+-- Recuo:  { Direcao, Duracao, Distancia? (suave) | Curva + Multiplicador (catálogo) }
+-- Dash:   { Caminho (pontos do flanco), Duracao, Alvo (posição para Olhar)? }
+function Movimento:Planejar(tipo: Tipos.TipoMovimentoElemental, parametros: any?): Tipos.PlanoMovimentoElemental
+    local origem = self.Raiz.Position
+    local dados: any = parametros or {}
+    local duracao: number = dados.Duracao or 0
+    local pontos = { origem }
+    local olhar: Vector3? = nil
+    local function aceitar(de: Vector3, para: Vector3): boolean
+        return self:PermiteEntre(de, para)
+    end
+    if tipo == "Avanco" then
+        local frente = Vector3.new(dados.Frente.X, 0, dados.Frente.Z)
+        if frente.Magnitude > 0.001 and duracao > 0 then
+            frente = frente.Unit
+            olhar = frente
+            pontos = PlanoMovimento.Amostrar(origem, duracao, function(tempo)
+                return origem
+                    + frente
+                        * (dados.Distancia :: number)
+                        * PlanoMovimento.FracaoExponencial(tempo / duracao)
+            end, aceitar)
+        end
+    elseif tipo == "Recuo" then
+        local direcao = Vector3.new(dados.Direcao.X, 0, dados.Direcao.Z)
+        if direcao.Magnitude > 0.001 and duracao > 0 then
+            direcao = direcao.Unit
+            pontos = PlanoMovimento.Amostrar(origem, duracao, function(tempo)
+                local distancia = if dados.Curva
+                    then PlanoMovimento.DistanciaCurva(
+                        dados.Curva,
+                        math.min(tempo, duracao),
+                        dados.Multiplicador or 1
+                    )
+                    else (dados.Distancia or 0)
+                        * PlanoMovimento.FracaoDesaceleracao(tempo / duracao)
+                return origem + direcao * math.min(distancia, 64)
+            end, aceitar)
+        end
+    elseif tipo == "Dash" then
+        local caminho: { Vector3 } = dados.Caminho
+        if #caminho >= 2 and duracao > 0 then
+            pontos = PlanoMovimento.Amostrar(origem, duracao, function(tempo)
+                local distancia = PlanoMovimento.IntegrarVelocidade(function(instante)
+                    return RegrasDash.ObterVelocidade("Direita", instante)
+                end, tempo)
+                local ponto = PlanoMovimento.PontoNoCaminho(caminho, distancia)
+                return Vector3.new(ponto.X, origem.Y, ponto.Z)
+            end, aceitar)
+            if dados.Alvo then
+                local ultimo = pontos[#pontos]
+                local vetor = Vector3.new(dados.Alvo.X - ultimo.X, 0, dados.Alvo.Z - ultimo.Z)
+                if vetor.Magnitude > 0.001 then
+                    olhar = vetor.Unit
+                end
+            end
+        end
+    else
+        duracao = 0
+    end
+    proximoIdentificador += 1
+    return {
+        Identificador = proximoIdentificador,
+        Tipo = tipo,
+        Instante = Mundo:GetServerTimeNow(),
+        Duracao = duracao,
+        Pontos = pontos,
+        Olhar = olhar,
+    }
+end
+
+-- Obsoleto para o elemental (move por CFrame no servidor); mantido para testes e usos legados.
 function Movimento:Recuar(direcao: Vector3, distancia: number): number
     local horizontal = Vector3.new(direcao.X, 0, direcao.Z)
     if horizontal.Magnitude < 0.001 or distancia <= 0 then

@@ -10,6 +10,8 @@ local ApresentacaoAtaques = require(script.Parent.ApresentacaoAtaquesElemental)
 local RastroArrasto = require(script.Parent.RastroArrastoElemental)
 local ApresentacaoEspeciais = require(script.Parent.ApresentacaoEspeciaisElemental)
 
+local MovimentoElementalLocal = require(script.Parent.MovimentoElementalLocal)
+
 local Controlador = {}
 local iniciado = false
 
@@ -73,6 +75,7 @@ function Controlador.Iniciar()
     jogador:GetAttributeChangedSignal("BonusParry"):Connect(atualizarBonus)
 
     local remoto = Armazenamento.Remotes:WaitForChild("RequestAbility") :: RemoteEvent
+    MovimentoElementalLocal.Iniciar(remoto)
     remoto.OnClientEvent:Connect(
         function(evento, tipo, modelo, mao, instante, duracao, golpe, identificador, posicao)
             if

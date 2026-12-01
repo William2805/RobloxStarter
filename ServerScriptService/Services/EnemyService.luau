@@ -85,6 +85,9 @@ type PlayerHitImpact = {
     ReacaoForte: boolean?,
     Variante: string?,
     SemReacaoLeve: boolean?,
+    -- M1 comum não finalizador (nil conta como M1; habilidades enviam false);
+    -- dentro da janela de imunidade só gera reação visual.
+    Basico: boolean?,
 }
 
 -- Resolve a peça de referência espacial do inimigo, priorizando HumanoidRootPart e usando PrimaryPart como fallback.
@@ -523,6 +526,11 @@ function EnemyService:AplicarDano(
         controlador:ReceberDano(math.max(0, vidaAnterior - humanoid.Health), impact)
         return true
     end
+    -- Ataques especiais controlam o alvo: sem knockback/ragdoll aqui, só a reação visual.
+    if impact and humanoid.Health > 0 and impact.SemReacaoLeve then
+        state.Animator:ReagirImpacto(false)
+        return true
+    end
     if impact and humanoid.Health > 0 and not impact.SemReacaoLeve then
         local root = obterRaiz(model)
         local horizontal = Vector3.new(impact.Direction.X, 0, impact.Direction.Z)
@@ -532,7 +540,12 @@ function EnemyService:AplicarDano(
         end
         if impact.Variante then
             humanoid:Move(Vector3.zero)
-            ServicoRagdoll.Ativar(model, ConfiguracaoImpactos.DuracaoRagdoll)
+            ServicoRagdoll.Ativar(model, ConfiguracaoImpactos.DuracaoRagdoll, function()
+                model:SetAttribute(
+                    "ImuneStunBasicoAte",
+                    os.clock() + ConfiguracaoImpactos.ImunidadeStunBasico
+                )
+            end)
             ServicoImpulso.Aplicar(
                 model,
                 RegrasImpacto.ObterImpulso(impact.Variante, impact.Direction),

@@ -1,8 +1,8 @@
 --!strict
 
-local RunService = game:GetService("RunService")
-
-if not RunService:IsStudio() and not game:GetAttribute("RunAutomatedTests") then
+-- Opt-in: os testes mexem no jogador real (ragdoll, inimigos, cargas). Antes rodavam em todo Play
+-- do Studio. Para rodar, marque o atributo RunAutomatedTests = true no `game` antes do Play.
+if not game:GetAttribute("RunAutomatedTests") then
     return
 end
 

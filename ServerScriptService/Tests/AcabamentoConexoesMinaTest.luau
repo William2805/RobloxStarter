@@ -50,7 +50,19 @@ return function()
             "Previa coexistindo com salas reais"
         )
     else
-        local previa = workspace:FindFirstChild("PreviaSalasMina")
-        assert(previa and #previa:GetChildren() == 5, "Arenas sem previa no editor")
+        -- PreviaSalasMina foi removida de propósito (PreparadorNevoaChefe.MontarPrevia):
+        -- salas antigas existem só nas arenas afastadas. A prévia válida é PreviaPortasChefes.
+        local previa = workspace:FindFirstChild("PreviaPortasChefes")
+        -- Uma previa por socket dentro da caverna; a quantidade acompanha o mapa.
+        local sockets = 0
+        for _, ponto in game:GetService("CollectionService"):GetTagged("EncounterSocket") do
+            if ponto:IsA("BasePart") and ponto:IsDescendantOf(caverna) then
+                sockets += 1
+            end
+        end
+        assert(
+            previa and sockets >= 5 and #previa:GetChildren() == sockets,
+            "Arenas sem previa no editor"
+        )
     end
 end

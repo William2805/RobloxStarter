@@ -21,6 +21,11 @@ local prazo = 0
 local transicao: string? = nil
 local versao = 0
 local salasPreparadas: { [string]: any } = {}
+local versaoRevelacao = 0
+local aguardandoDestino = false
+local origemTransicao: Vector3? = nil
+local DISTANCIA_SALTO = 30 -- studs que caracterizam o teleporte
+local LIMITE_REVELACAO = 8 -- segundos maximos com a cortina fechada aguardando o destino
 
 local function atualizarPortas()
     for porta in portas do
@@ -88,6 +93,82 @@ local function revelar()
             { BackgroundTransparency = 1 }
         ):Play()
     end
+end
+
+-- Revela na hora e cancela qualquer espera por destino carregado.
+local function revelarImediato()
+    versaoRevelacao += 1
+    aguardandoDestino = false
+    revelar()
+end
+
+local function raizAtual(): BasePart?
+    local personagem = Jogadores.LocalPlayer.Character
+    local parte = personagem and personagem:FindFirstChild("HumanoidRootPart")
+    return if parte and parte:IsA("BasePart") then parte else nil
+end
+
+local function obterZona(): any
+    local sucesso, modulo = pcall(function()
+        return require(Armazenamento.Client.Controllers.ControladorZonaIluminacao)
+    end)
+    return if sucesso then modulo else nil
+end
+
+-- Mantem a cortina opaca ate o teleporte acontecer (posicao saltou de `origem`) e o destino estar
+-- carregado: zona interior detectavel (teto/RoomBounds), piso e a vizinhanca sem receber mais
+-- partes. Entao trava a iluminacao na zona nova sem fade e so depois revela. Sem personagem ou
+-- sem o controlador de zona, revela na hora. Nunca espera alem de LIMITE_REVELACAO.
+local function revelarQuandoCarregado(origem: Vector3?)
+    versaoRevelacao += 1
+    local minha = versaoRevelacao
+    local zona = obterZona()
+    if not zona or not origem or not raizAtual() then
+        aguardandoDestino = false
+        revelar()
+        return
+    end
+    aguardandoDestino = true
+    task.spawn(function()
+        local jogador = Jogadores.LocalPlayer
+        local inicio = os.clock()
+        local estavel = 0
+        local anterior = -1
+        while iniciado and minha == versaoRevelacao and os.clock() - inicio < LIMITE_REVELACAO do
+            local parte = raizAtual()
+            if parte and (parte.Position - origem).Magnitude > DISTANCIA_SALTO then
+                local ponto = parte.Position
+                if
+                    zona.DetectarZonaEm(ponto + Vector3.new(0, 1.5, 0)) ~= "Exterior"
+                    and temPiso(ponto, jogador)
+                then
+                    local parametros = OverlapParams.new()
+                    parametros.FilterType = Enum.RaycastFilterType.Exclude
+                    parametros.FilterDescendantsInstances = if jogador.Character
+                        then { jogador.Character }
+                        else {}
+                    parametros.MaxParts = 3000
+                    local quantidade = #workspace:GetPartBoundsInRadius(ponto, 60, parametros)
+                    estavel = if quantidade == anterior then estavel + 1 else 0
+                    anterior = quantidade
+                    if estavel >= 4 then
+                        break
+                    end
+                end
+            end
+            task.wait(0.05)
+        end
+        if not iniciado or minha ~= versaoRevelacao then
+            return
+        end
+        aguardandoDestino = false
+        zona.ForcarInstantaneo()
+        Ciclo.Heartbeat:Wait()
+        Ciclo.Heartbeat:Wait()
+        if iniciado and minha == versaoRevelacao then
+            revelar()
+        end
+    end)
 end
 
 function Controlador.Iniciar()
@@ -185,6 +266,10 @@ function Controlador.Iniciar()
                 elseif acao == "Preparar" then
                     transicao = identificador
                     versao += 1
+                    versaoRevelacao += 1
+                    aguardandoDestino = false
+                    local raiz = raizAtual()
+                    origemTransicao = if raiz then raiz.Position else nil
                     local atual = versao
                     Animacoes:Create(
                         fundo,
@@ -212,14 +297,19 @@ function Controlador.Iniciar()
                         end
                         if vigente() then
                             remoto:FireServer("FalhaCarregamento", identificador)
-                            revelar()
+                            revelarImediato()
                         end
                     end)
                 elseif acao == "Concluir" or acao == "Cancelar" then
                     if transicao == identificador then
                         transicao = nil
                         versao += 1
-                        revelar()
+                        if acao == "Concluir" then
+                            revelarQuandoCarregado(origemTransicao)
+                        else
+                            revelarImediato()
+                        end
+                        origemTransicao = nil
                     end
                 elseif acao == "Retornar" then
                     Animacoes:Create(
@@ -227,7 +317,13 @@ function Controlador.Iniciar()
                         TweenInfo.new(Configuracao.DuracaoTransicao),
                         { BackgroundTransparency = 0 }
                     ):Play()
-                    task.delay(Configuracao.DuracaoTransicao * 2, revelar)
+                    local raiz = raizAtual()
+                    if raiz then
+                        -- O servidor teleporta ~0,25 s depois; revela so com o destino carregado.
+                        revelarQuandoCarregado(raiz.Position)
+                    else
+                        task.delay(Configuracao.DuracaoTransicao * 2, revelar)
+                    end
                 elseif acao == "Estado" then
                     prazo = if valor == "Recompensa" then limite else 0
                     texto.Visible = prazo > 0
@@ -236,7 +332,9 @@ function Controlador.Iniciar()
                     texto.Visible = false
                     transicao = nil
                     versao += 1
-                    revelar()
+                    if not aguardandoDestino then
+                        revelarImediato()
+                    end
                 end
             end
         )
@@ -249,7 +347,7 @@ function Controlador.Iniciar()
             texto.Visible = false
             transicao = nil
             versao += 1
-            revelar()
+            revelarImediato()
         end)
     )
     table.insert(
@@ -279,6 +377,9 @@ function Controlador.Parar()
     iniciado = false
     table.clear(salasPreparadas)
     versao += 1
+    versaoRevelacao += 1
+    aguardandoDestino = false
+    origemTransicao = nil
     for _, conexao in conexoes do
         conexao:Disconnect()
     end

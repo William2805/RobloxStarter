@@ -1,5 +1,7 @@
 --!strict
 
+local DungeonConfig = require(game:GetService("ReplicatedStorage").Shared.Config.DungeonConfig)
+
 return function()
     local pasta = Instance.new("Folder")
     pasta.Name = "TesteIntegracaoSalasChefe"
@@ -30,7 +32,8 @@ return function()
         table.sort(pontos, function(a, b)
             return a:GetAttribute("SocketId") < b:GetAttribute("SocketId")
         end)
-        assert(#pontos == 5)
+        -- ActiveEncounters é o mínimo; cada socket do mapa vira uma arena.
+        assert(#pontos >= DungeonConfig.ActiveEncounters, "Entradas de chefe insuficientes")
         local atributos: { [string]: any } = {}
         local ambiente: any = {
             Pasta = pasta,
@@ -221,7 +224,7 @@ return function()
         servico:Inicializar(inimigos, cargas, combate, remoto)
         task.wait(0.2)
         assert(
-            servico:ObterQuantidadeEncontrosAtivos() == 5 and ambiente.Criados == 5,
+            servico:ObterQuantidadeEncontrosAtivos() == #pontos and ambiente.Criados == #pontos,
             "Cinco arenas e chefes devem existir antes de qualquer entrada"
         )
         for _, preparado in preparados do
@@ -232,10 +235,25 @@ return function()
         end
         local gestor = gestores[1]
         raiz.CFrame = pontos[1].CFrame * CFrame.new(0, 4, 6)
-        assert(gestor:IniciarInteracao(jogador, false))
+        -- O Heartbeat do Ciclo é simulado (não dispara), então a pré-carga só é anunciada quando o
+        -- cliente pede SolicitarSalas, como o cliente real faz periodicamente. Repete até o prazo,
+        -- respeitando o cooldown do servidor, e só então confirma a entrada.
+        local prazoPreparo = os.clock() + 5
+        local entrou = false
+        while not entrou and os.clock() < prazoPreparo do
+            receber(jogador, "SolicitarSalas")
+            entrou = gestor:IniciarInteracao(jogador, false)
+            if not entrou then
+                task.wait(0.25)
+            end
+        end
+        assert(entrou, "Primeira arena nao ficou pronta para entrada")
         ambiente.Tempo = 2
         assert(gestor:ConcluirInteracao(jogador, false))
-        assert(ambiente.Criados == 5, "Entrar apenas transporta; nao clona sala ou chefe")
+        assert(
+            ambiente.Criados == #pontos,
+            `Entrar apenas transporta; nao clona sala ou chefe (criados {ambiente.Criados}, sockets {#pontos})`
+        )
         assert(
             contexto.Ocupante == jogador
                 and atributos.SalaChefeAtual == pontos[1]:GetAttribute("SocketId")
@@ -268,7 +286,7 @@ return function()
         ambiente.Tempo = 47
         gestor:Atualizar()
         task.wait(0.2)
-        assert(ambiente.Criados == 6, "Fim da recarga antecipa a proxima arena")
+        assert(ambiente.Criados == #pontos + 1, "Fim da recarga antecipa a proxima arena")
         ambiente.FalharCarregamento = true
         assert(not gestor:Entrar(jogador), "Falha visual deve cancelar a entrada")
         assert(

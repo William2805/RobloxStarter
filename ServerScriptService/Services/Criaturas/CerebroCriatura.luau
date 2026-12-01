@@ -16,6 +16,8 @@ local Diagnostico = require(script.Parent.DiagnosticoAprendizadoElemental)
 local Movimento = require(script.Parent.MovimentacaoCriatura)
 local Executor = require(script.Parent.ExecutorAcoesCriatura)
 local Parry = require(script.Parent.ServicoParry)
+local Posse = require(script.Parent.ServicoPosseElemental)
+local ConfiguracaoImpactos = require(Armazenamento.Shared.Config.ConfiguracaoImpactos)
 
 local Cerebro = {}
 Cerebro.__index = Cerebro
@@ -38,6 +40,9 @@ function Cerebro.Novo(estado: any, dependencias: any): any
         ProximoAgarrar = 0,
         ProximaDecisao = 0,
         AtordoadoAte = 0,
+        ImuneStunBasicoAte = 0,
+        EmRagdoll = false,
+        LadoReacao = "Direita",
         Encerrado = false,
         Sorteio = dependencias.Sorteio or Random.new(),
         Relogio = dependencias.Relogio or os.clock,
@@ -93,6 +98,31 @@ function Cerebro:Apresentar(
         identificador,
         posicao
     )
+end
+
+-- Emite o plano a todos os clientes e entrega a simulação ao ocupante (ou ao servidor).
+function Cerebro:ExecutarPlano(plano: any)
+    self.Dependencias.Remoto:FireAllClients("MovimentoElemental", self.Modelo, plano)
+    Posse.Iniciar(self, plano)
+end
+
+-- Cancela o plano ativo (se houver): emite "Parar" na posição atual e devolve a posse ao servidor.
+function Cerebro:PararMovimento()
+    local ativo = Posse.ObterPlano(self.Modelo)
+    if not ativo then
+        return
+    end
+    -- Plano já cumprido: confere o fim (alinha só se passar da tolerância). Cancelado no meio:
+    -- apenas devolve a posse e fixa a posição atual.
+    Posse.Encerrar(self.Modelo, Mundo:GetServerTimeNow() >= ativo.Instante + ativo.Duracao)
+    local plano = self.Movimento:Planejar("Parar")
+    self.Dependencias.Remoto:FireAllClients("MovimentoElemental", self.Modelo, plano)
+end
+
+-- Janela em que M1 comuns não reaplicam stun (após sair de stun ou ragdoll).
+function Cerebro:IniciarImunidadeStunBasico()
+    self.ImuneStunBasicoAte = self.Relogio() + ConfiguracaoImpactos.ImunidadeStunBasico
+    self.Modelo:SetAttribute("ImuneStunBasicoAte", self.ImuneStunBasicoAte)
 end
 
 function Cerebro:RegistrarResultado(
@@ -178,11 +208,30 @@ function Cerebro:ReceberDano(dano: number, impacto: any?)
     if dano <= 0 then
         return
     end
-    if impacto and impacto.SemReacaoLeve then
+    local forte = impacto ~= nil and impacto.ReacaoForte == true
+    if not self:EstaVivo() then
         return
     end
-    local forte = impacto ~= nil and impacto.ReacaoForte == true
-    if not self:EstaVivo() or (self.Modelo:GetAttribute("ComboAtivo") and not forte) then
+    -- Alterna o lado a cada golpe leve para hits seguidos não reiniciarem a mesma pose.
+    local lado = self.LadoReacao
+    if not forte then
+        lado = if self.LadoReacao == "Esquerda" then "Direita" else "Esquerda"
+        self.LadoReacao = lado
+    end
+    -- Ataques especiais (SemReacaoLeve): a habilidade controla posição e interrupção,
+    -- então não há recuo nem stun aqui, mas a reação visual sempre toca.
+    if impacto and impacto.SemReacaoLeve then
+        self.Executor:ReagirGolpeHabilidade(lado)
+        return
+    end
+    -- Durante o combo, ou dentro da janela de imunidade a M1 comum, só há reação visual:
+    -- sem stun, sem mover e sem cancelar a ação em curso.
+    -- Padrão do projeto: Basico ausente = M1 comum; só habilidades marcam Basico = false.
+    local basicoImune = impacto ~= nil
+        and impacto.Basico ~= false
+        and self.Relogio() < (self.ImuneStunBasicoAte or 0)
+    if not forte and (self.Modelo:GetAttribute("ComboAtivo") or basicoImune) then
+        self.Executor:ReagirGolpeSobreposto(lado)
         return
     end
     if self.ContextoAtual and not self.TerminalAprendizado then
@@ -190,16 +239,20 @@ function Cerebro:ReceberDano(dano: number, impacto: any?)
         contexto.Acoes = {}
         self.Estrategias:Finalizar(contexto, false, "Atordoado")
     end
-    if self.ReacaoForteAtiva then
+    if self.ReacaoForteAtiva and self.Executor.Ativo then
         self.AtordoadoAte = math.max(self.AtordoadoAte, self.Relogio() + Configuracao.DuracaoStun)
         self.Modelo:SetAttribute("AtordoadoAte", self.AtordoadoAte)
         return
     end
-    self.Executor:ReagirGolpe(forte, if impacto then impacto.Direction else nil)
+    self.Executor:ReagirGolpe(forte, if impacto then impacto.Direction else nil, lado)
 end
 
 function Cerebro:SuspenderHabilidade()
-    self.Executor:Cancelar("Interno")
+    -- Preserva a animação e mantém a guarda: capturado por habilidade nunca cai na pose de Idle.
+    self.Executor:Cancelar("Interno", true)
+    if not tostring(self.Animador.CurrentState or ""):find("^Reacao_") then
+        self.Animador:ReproduzirClipe("Guarda_Combate", true)
+    end
     if self.ContextoAtual and self.Estrategias.Ativa then
         self.Estrategias:Finalizar(self.ContextoAtual, false, "Atordoado")
     end
@@ -384,6 +437,11 @@ function Cerebro:ExecutarPasso(passo: any, contexto: any)
 end
 
 function Cerebro:Atualizar(agora: number)
+    local emRagdoll = self.Modelo:GetAttribute("Ragdoll") == true
+    if self.EmRagdoll and not emRagdoll then
+        self:IniciarImunidadeStunBasico()
+    end
+    self.EmRagdoll = emRagdoll
     if
         self.Modelo:GetAttribute("CapturadoHabilidade")
         or self.Modelo:GetAttribute("Ragdoll")
@@ -531,6 +589,10 @@ function Cerebro:Executar()
     local objetos = {}
     for _, nome in Configuracao.Clipes do
         table.insert(objetos, pasta[nome])
+    end
+    -- Reações laterais são opcionais: sem asset publicado, o Executor cai em Reacao_Golpe_Leve.
+    if self.Animador.CarregarOpcionais then
+        self.Animador:CarregarOpcionais({ Configuracao.Reacoes.Esquerda, Configuracao.Reacoes.Direita })
     end
     local concluido = false
     local sucesso = false

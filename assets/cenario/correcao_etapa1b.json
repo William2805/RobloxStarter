@@ -1,0 +1,42 @@
+{
+  "estatisticas": {
+    "passo": 3,
+    "colunas": 5914,
+    "celulas": 4184,
+    "alcancaveis": 4184,
+    "bordas": 506,
+    "segmentos": 312,
+    "origensUsadas": ["SpawnLocation x10", "tag:EncounterSocket x5"],
+    "origensIgnoradas": 10,
+    "limiteAtingido": false
+  },
+  "top10Segmentos": [
+    {"centro": [-17.5, -67.56, -314], "comprimento": 114, "direcao": [-1, 0, 0]},
+    {"centro": [68, -67.53, -203], "comprimento": 93, "direcao": [0, 0, -1]},
+    {"centro": [51.5, -91.56, -552.5], "comprimento": 51, "direcao": [-1, 0, 0]},
+    {"centro": [-17.5, -67.56, -228.5], "comprimento": 51, "direcao": [-1, 0, 0]},
+    {"centro": [0.5, -43.44, -122], "comprimento": 30, "direcao": [0, 0, 1]},
+    {"centro": [66.5, -91.56, -578], "comprimento": 24, "direcao": [0, 0, -1]},
+    {"centro": [-17.5, -67.56, -402.5], "comprimento": 21, "direcao": [-1, 0, 0]},
+    {"centro": [-11.5, -76.89, -434], "comprimento": 18, "direcao": [-1, 0, 0]},
+    {"centro": [-14.5, -79.56, -464], "comprimento": 18, "direcao": [-1, 0, 0]},
+    {"centro": [18.5, -67.56, -270.5], "comprimento": 15, "direcao": [1, 0, 0]}
+  ],
+  "tamponamento": {
+    "executado": false,
+    "motivo": "Validacao mostrou ~278 de 312 segmentos com piso alcancavel logo alem da borda (falsos positivos); tampar bloquearia passagens validas."
+  },
+  "validacao": {
+    "verdadeiros_void": [
+      "#1 MainGallery borda oeste x=-17.5 (114): void alem",
+      "#2 RedeExploracao.RotaLeste.AcessoLeste z=-203 (93): void alem",
+      "#3 MinaAbandonada.CorredoresProfundos PisoCorredor y=-91.6 (51): void alem",
+      "#4 MainGallery x=-17.5 z=-228 (51): void alem"
+    ],
+    "falsos": [
+      "#5 EixoCavernaPraca (0.5,-43.4,-122) dir +Z, 30: caminho exterior (ExteriorPaisagismo, ignorado pelo modulo) continua no mesmo nivel",
+      "#8 EscadariaFornalha (-11.5,-76.9,-434) 18: Degrau_10; escada, 3/7 pontos suspeitos",
+      "~278 segmentos de 3 a 9 studs em GalleryFloor, PisoCircular, PisoTransitavel, etc.: raycast encontra piso no mesmo nivel alem da borda, sem parede horizontal nem teto"
+    ]
+  }
+}

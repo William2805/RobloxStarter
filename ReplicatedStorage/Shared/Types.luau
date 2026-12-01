@@ -173,4 +173,18 @@ export type PlayerProfileV3 = PlayerProfileV4
 export type PlayerProfileV2 = PlayerProfileV4
 export type PlayerProfileV1 = PlayerProfileV4
 
+-- Remote Remotes.RequestAbility (servidor -> todos): FireAllClients("MovimentoElemental", modelo, plano).
+-- Pontos são posições da raiz amostradas a TaxaAmostras Hz a partir de Instante (GetServerTimeNow);
+-- Pontos[1] é a origem. Olhar é a direção horizontal final (nil mantém a atual).
+-- O cliente dono da posse de rede executa; os demais só recebem para efeitos.
+export type TipoMovimentoElemental = "Avanco" | "Recuo" | "Dash" | "Parar"
+export type PlanoMovimentoElemental = {
+    Identificador: number,
+    Tipo: TipoMovimentoElemental,
+    Instante: number,
+    Duracao: number,
+    Pontos: { Vector3 },
+    Olhar: Vector3?,
+}
+
 return {}

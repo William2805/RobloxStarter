@@ -38,6 +38,14 @@ Argumentos: `abilityId` (string), `direction`, `modalidade`, `solicitacao`, `ide
 
 Servidor → cliente (exemplos): `AtaqueRejeitado(solicitacao)`, `DashResposta(jogador, modalidade, tempoServidor, solicitacao, aceito, personagem)`, `AtaqueInterrompido(personagem, geracao)`, `HabilidadeEspada`, `EfeitoCombate`.
 
+## MovimentoElemental (evento de `RequestAbility`, servidor → todos)
+
+- Disparado com `FireAllClients("MovimentoElemental", modelo, plano)` por `CerebroCriatura:ExecutarPlano` e `PararMovimento`. Não há `OnServerEvent`: o cliente não envia nada por este evento.
+- Argumentos: `modelo` (Model do elemental) e `plano` (`Types.PlanoMovimentoElemental`: `Identificador`, `Tipo` ∈ `Avanco | Recuo | Dash | Parar`, `Instante` (`GetServerTimeNow`), `Duracao`, `Pontos` (amostras a 30 Hz, `Pontos[1]` é a origem), `Olhar?`).
+- Quem executa: o ocupante da sala, se for o dono da posse de rede (`ServicoPosseElemental`); os demais só recebem para efeitos. Sem ocupante válido, o servidor executa o plano por `AssemblyLinearVelocity`.
+- Validação no servidor (não confia no cliente): a cada `IntervaloValidacao` (0,1 s) compara a posição real com `PlanoMovimento.Violou` (desvio horizontal > `ToleranciaPosicao` 3 studs com janela de latência do dono, altura > 3x a tolerância, velocidade horizontal > `ToleranciaVelocidade` x velocidade do plano + 2 studs/s) e com a arena (`Movimento:Dentro`). Violação ou saída da arena: o servidor retoma a posse, alinha à posição esperada e conta uma violação. Em `MaxViolacoes` (3) a posse fica com o servidor até o fim do encontro.
+- Parâmetros: `Configuracao.MovimentoCliente` (`ConfiguracaoElemental`). O plano é recortado pela arena e pelas colisões antes de ser enviado (`MovimentacaoCriatura:Planejar`).
+
 ## RequestTreasureInteraction
 
 - Cliente → servidor: `acao` (string) e `alvo`.

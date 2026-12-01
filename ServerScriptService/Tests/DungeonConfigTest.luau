@@ -13,7 +13,8 @@ local DungeonService = require(game:GetService("ServerScriptService").Services.D
 -- Verifica a integridade das definições de inimigos, salas, animações e tabelas usadas para gerar a masmorra.
 
 return function()
-    assert(DungeonConfig.ActiveEncounters == 5, "a mina precisa de cinco encontros")
+    -- ActiveEncounters é o mínimo de encontros; o mapa pode ter mais sockets (Dev/NovasSalasChefe).
+    assert(DungeonConfig.ActiveEncounters >= 5, "a mina precisa de pelo menos cinco encontros")
     assert(
         #EncounterRoomDefinitions.ObterTodos() == 4,
         "catalogo deve incluir as tres salas e a arena autoral"
